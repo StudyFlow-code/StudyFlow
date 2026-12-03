@@ -17,7 +17,7 @@ _Last updated: Phase 0 (foundation)._
 | Jetpack Compose BOM | 2026.08.00 | Apache-2.0 | Aligns versions of all Compose libraries | https://developer.android.com/jetpack/compose |
 | Compose UI, Foundation | via BOM (1.12) | Apache-2.0 | UI toolkit | https://developer.android.com/jetpack/compose |
 | Compose Material 3 | via BOM | Apache-2.0 | Base components (temporary in Phase 0; Phase 1 builds the StudyFlow design system) | https://developer.android.com/jetpack/compose |
-| Kotlin standard library | 2.4.20 | Apache-2.0 | Language runtime | https://github.com/JetBrains/kotlin |
+| Kotlin standard library | 2.4.21 | Apache-2.0 | Language runtime | https://github.com/JetBrains/kotlin |
 | kotlinx.coroutines | transitive | Apache-2.0 | Asynchronous code and `Flow` | https://github.com/Kotlin/kotlinx.coroutines |
 
 ## Build tools (not shipped inside the app)
@@ -26,7 +26,7 @@ _Last updated: Phase 0 (foundation)._
 |---|---|---|---|
 | Android Gradle Plugin | 9.5.3 | Apache-2.0 | Builds the Android app |
 | Gradle | 9.6.0 | Apache-2.0 | Build system |
-| Kotlin Gradle plugin / Compose compiler plugin | 2.4.20 | Apache-2.0 | Compiles Kotlin and Compose |
+| Kotlin Gradle plugin / Compose compiler plugin | 2.4.21 | Apache-2.0 | Compiles Kotlin and Compose |
 | Android Lint | bundled with AGP | Apache-2.0 | Static analysis |
 
 ## Test-only libraries (not shipped inside the app)

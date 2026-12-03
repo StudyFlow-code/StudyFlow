@@ -40,7 +40,8 @@ Phase 0 must provide a build, test and CI foundation without starting any later-
 |---|---|---|
 | Android Gradle Plugin | 9.5.3 | Latest stable 9.5 patch per the official AGP release notes at implementation time |
 | Gradle | 9.6.0 | Minimum and default version required by AGP 9.5 |
-| Kotlin | 2.4.20 | Latest tooling release; 2.5.0 was released the day before implementation and was not yet adopted |
+| Kotlin | 2.4.21 | Latest bug-fix release of the 2.4 line (same support row as 2.4.20 in Kotlin's Gradle/AGP compatibility table). 2.5.0 was released the day before implementation and was deliberately not adopted |
+| Gradle distribution checksum | `bbaeb2fe...529a01` | `distributionSha256Sum` for `gradle-9.6.0-bin.zip`, copied from https://gradle.org/release-checksums/ |
 | Compose BOM | 2026.08.00 | Needs `compileSdk 37`. The newer 2026.11.01 needs `compileSdk 37.1`, which AGP 9.5 does not list as supported |
 | AndroidX Core / Activity / Lifecycle | 1.16.0 / 1.10.1 / 2.9.1 | Conservative, well-tested releases; upgrade deliberately later |
 | JDK for CI | 17 | Minimum JDK required by AGP 9.x |
@@ -52,6 +53,9 @@ AGP 9 has built-in Kotlin support, so the separate `kotlin-android` plugin is no
 - Positive: simple structure, fast CI, clear layering that tests protect.
 - Negative: the Phase 0 versions could not be compiled locally (the sandbox blocks Google
   Maven, Maven Central and the Gradle plugin portal), so GitHub Actions is the first real build.
+- Note: Kotlin's compatibility table lists AGP up to 9.3.1 as "fully supported" for Kotlin 2.4.20 to 2.4.21,
+  while this project uses AGP 9.5.3 (the version Google's AGP notes require). CI builds, lints and tests pass
+  with this combination; re-check the table when upgrading Kotlin or AGP.
 - Follow-up: bump AndroidX libraries and move to Compose BOM 2026.11.x after checking AGP support.
 
 ## Not decided here
