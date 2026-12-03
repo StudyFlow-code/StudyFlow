@@ -21,6 +21,11 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
 
+    env:
+      # This repository uses Git's SHA-256 object format. Without this, actions/checkout
+      # creates a SHA-1 repository and cannot fetch the commit ("couldn't find remote ref").
+      GIT_DEFAULT_HASH: sha256
+
     steps:
       - name: Check out code
         uses: actions/checkout@v4
