@@ -3,6 +3,7 @@ package com.studyflow.app.di
 import com.studyflow.app.data.repository.DefaultAppInfoRepository
 import com.studyflow.app.domain.model.AppInfo
 import com.studyflow.app.domain.repository.AppInfoRepository
+import com.studyflow.app.domain.repository.ThemePreferenceRepository
 
 /**
  * Manual dependency injection: one object that builds and owns the app's dependencies.
@@ -13,8 +14,12 @@ import com.studyflow.app.domain.repository.AppInfoRepository
  */
 interface AppContainer {
     val appInfoRepository: AppInfoRepository
+    val themePreferenceRepository: ThemePreferenceRepository
 }
 
-class DefaultAppContainer(appInfo: AppInfo) : AppContainer {
+class DefaultAppContainer(
+    appInfo: AppInfo,
+    override val themePreferenceRepository: ThemePreferenceRepository,
+) : AppContainer {
     override val appInfoRepository: AppInfoRepository = DefaultAppInfoRepository(appInfo)
 }

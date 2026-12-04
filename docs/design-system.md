@@ -1,0 +1,32 @@
+# StudyFlow design system
+
+Status: Phase 1 in progress. This file grows with each Phase 1 milestone.
+
+## Principles
+
+- **Same quality for everyone.** The design system has no concept of plans or tiers. An architecture test fails the build if `ui/theme` or `ui/components` mention one.
+- **Tokens, not raw values.** Screens read colors, spacing, shapes, elevation and motion from `StudyFlowTheme` (`StudyFlowTheme.colors.textPrimary`, ...). Raw hex values only live in `ui/theme/StudyFlowColors.kt`.
+- **Dark navy is the default.** Light and System (follow the phone) are also supported.
+
+## Theme mode (Milestone 1)
+
+`ThemeMode` is `Dark` (default), `Light` or `System`. The choice is stored behind `ThemePreferenceRepository` with platform `SharedPreferences` (no DataStore or Room). `MainActivity` reads it and also updates the status and navigation bar icon style, because the chosen theme can differ from the phone's. A reusable theme picker component comes in a later milestone. The real Settings screen waits for the navigation decision.
+
+## Colors
+
+Semantic roles live in `StudyFlowColors` (dark and light instances). Every text/background pair is tested for WCAG 2.x AA in `StudyFlowColorsContrastTest`: 4.5:1 for text, 3:1 for outlines and focus rings. Gradients are decoration only; the one exception is the filled-button gradient, whose white label is tested.
+
+Subject colors are a fixed list of eight, never cycled. Some fall under 3:1 on white, so a subject is always shown with its name or an icon, never by color alone.
+
+## Chart direction rule
+
+Defined now, implemented when the first chart is built (no chart helper exists yet).
+
+- **Time always progresses left to right, in every language, including Arabic.** The plot area is not mirrored.
+- Titles, axis labels, legends, tooltips and surrounding text follow the language direction.
+- Numbers use Western digits (0-9).
+- Do not flip a chart automatically just because the layout direction is RTL.
+
+## Not done yet
+
+Fonts and typography, icons and launcher, components, motion behavior and reduced motion, French and Arabic strings, per-app language, adaptive layout.
