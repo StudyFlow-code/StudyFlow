@@ -2,7 +2,7 @@
 # Every entry is documented in THIRD_PARTY_LICENSES.md and docs/adr/0001-android-foundation.md.
 
 [versions]
-agp = "9.5.3"
+agp = "9.3.1"
 kotlin = "2.4.21"
 composeBom = "2026.08.00"
 coreKtx = "1.16.0"

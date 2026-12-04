@@ -24,7 +24,7 @@ _Last updated: Phase 0 (foundation)._
 
 | Tool | Version | License | Purpose |
 |---|---|---|---|
-| Android Gradle Plugin | 9.5.3 | Apache-2.0 | Builds the Android app |
+| Android Gradle Plugin | 9.3.1 | Apache-2.0 | Builds the Android app |
 | Gradle | 9.6.0 | Apache-2.0 | Build system |
 | Kotlin Gradle plugin / Compose compiler plugin | 2.4.21 | Apache-2.0 | Compiles Kotlin and Compose |
 | Android Lint | bundled with AGP | Apache-2.0 | Static analysis |

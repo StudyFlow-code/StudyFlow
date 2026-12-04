@@ -43,6 +43,18 @@ jobs:
       - name: Accept Android SDK licenses
         run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
 
+      # Records which Kotlin Gradle plugin and AGP Gradle really resolved, and fails if they differ
+      # from gradle/libs.versions.toml or if the separate kotlin-android plugin is present.
+      - name: Verify resolved Kotlin and AGP versions
+        shell: bash
+        run: |
+          ./gradlew --quiet buildEnvironment > "$RUNNER_TEMP/build-environment.txt"
+          echo "Raw evidence (matching lines of the dependency tree):"
+          grep -E "kotlin-gradle-plugin|com\.android\.tools\.build:gradle|plugin\.compose|kotlin\.android" \
+            "$RUNNER_TEMP/build-environment.txt" | sort -u
+          python3 .github/scripts/verify_kotlin_resolution.py < "$RUNNER_TEMP/build-environment.txt" \
+            | tee -a "$GITHUB_STEP_SUMMARY"
+
       - name: Lint
         run: ./gradlew lintDebug --stacktrace
 

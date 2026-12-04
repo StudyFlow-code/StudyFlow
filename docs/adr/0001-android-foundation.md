@@ -38,24 +38,47 @@ Phase 0 must provide a build, test and CI foundation without starting any later-
 
 | Component | Version | Reason |
 |---|---|---|
-| Android Gradle Plugin | 9.5.3 | Latest stable 9.5 patch per the official AGP release notes at implementation time |
-| Gradle | 9.6.0 | Minimum and default version required by AGP 9.5 |
-| Kotlin | 2.4.21 | Latest bug-fix release of the 2.4 line (same support row as 2.4.20 in Kotlin's Gradle/AGP compatibility table). 2.5.0 was released the day before implementation and was deliberately not adopted |
+| Android Gradle Plugin | 9.3.1 | Newest AGP inside Kotlin 2.4.21's documented "fully supported" range (AGP 8.5.2 to 9.3.1). Also satisfies the Compose BOM's minimum of AGP 9.1.2. See "Why AGP 9.3.1 and Kotlin 2.4.21" below |
+| Gradle | 9.6.0 | Inside both required ranges: AGP 9.3 needs at least 9.5.0, and Kotlin 2.4.21 supports up to 9.7.0 |
+| Kotlin | 2.4.21 | Latest bug-fix release of the 2.4 line. 2.5.0 was deliberately not adopted just because it is newer |
 | Gradle distribution checksum | `bbaeb2fe...529a01` | `distributionSha256Sum` for `gradle-9.6.0-bin.zip`, copied from https://gradle.org/release-checksums/ |
-| Compose BOM | 2026.08.00 | Needs `compileSdk 37`. The newer 2026.11.01 needs `compileSdk 37.1`, which AGP 9.5 does not list as supported |
+| Compose BOM | 2026.08.00 | Needs `compileSdk 37` and AGP 9.1.2 or newer. The newer 2026.11.01 needs `compileSdk 37.1`, which was not adopted |
 | AndroidX Core / Activity / Lifecycle | 1.16.0 / 1.10.1 / 2.9.1 | Conservative, well-tested releases; upgrade deliberately later |
 | JDK for CI | 17 | Minimum JDK required by AGP 9.x |
 
 AGP 9 has built-in Kotlin support, so the separate `kotlin-android` plugin is not applied.
+
+### Why AGP 9.3.1 and Kotlin 2.4.21
+
+The first Phase 0 implementation used AGP 9.5.3, chosen only because it was the latest stable AGP patch.
+An earlier version of this ADR wrongly said Google's notes *required* 9.5.3. They do not: the only hard
+requirement is the Compose BOM's minimum of AGP 9.1.2.
+
+An investigation then compared the official documentation:
+
+- Kotlin's Gradle compatibility table lists AGP 8.5.2 to 9.3.1 as fully supported for Kotlin 2.4.20 to 2.4.21.
+  No Kotlin version in that table lists AGP 9.5.x (even Kotlin 2.5.0 stops at AGP 9.4.1).
+  Using newer AGP versions is allowed but "might" produce deprecation warnings or unsupported new features.
+- Google documents that AGP 9.0 to 9.5 have a runtime dependency on Kotlin Gradle plugin 2.2.10 (default and minimum).
+  A newer Kotlin Gradle plugin is used when a Kotlin plugin such as the Compose compiler plugin is declared at that
+  version in the top-level `plugins` block (Gradle aligns the Kotlin Gradle plugin to it).
+
+Decision: use **AGP 9.3.1 with Kotlin 2.4.21**, the only AGP/Kotlin pair we found that is both current and inside
+a vendor-documented range. Gradle stays at 9.6.0 because it is within both ranges.
+
+Trade-offs: AGP 9.3.1 is an older AGP line, so it will receive fewer updates. We accept this for a documented,
+supported combination and will re-check the compatibility table at each Kotlin or AGP upgrade.
+
+CI records the resolved Kotlin Gradle plugin version in the job summary and fails if it differs from the
+version in `gradle/libs.versions.toml`, so we can see which Kotlin is really used (the Android notes say AGP's own default
+would otherwise be 2.2.10).
 
 ## Consequences
 
 - Positive: simple structure, fast CI, clear layering that tests protect.
 - Negative: the Phase 0 versions could not be compiled locally (the sandbox blocks Google
   Maven, Maven Central and the Gradle plugin portal), so GitHub Actions is the first real build.
-- Note: Kotlin's compatibility table lists AGP up to 9.3.1 as "fully supported" for Kotlin 2.4.20 to 2.4.21,
-  while this project uses AGP 9.5.3 (the version Google's AGP notes require). CI builds, lints and tests pass
-  with this combination; re-check the table when upgrading Kotlin or AGP.
+- Note: the AGP/Kotlin pair is inside Kotlin's documented range. Re-check the compatibility table when upgrading Kotlin or AGP.
 - Follow-up: bump AndroidX libraries and move to Compose BOM 2026.11.x after checking AGP support.
 
 ## Not decided here
