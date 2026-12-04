@@ -7,6 +7,10 @@ Why: AGP 9.0 to 9.5 ship built-in Kotlin with a default KGP of 2.2.10. This proj
 compiler plugin at the Kotlin version in gradle/libs.versions.toml, which should make Gradle align KGP to
 that version. This script proves it, instead of trusting the documentation.
 
+Scope: `buildEnvironment` shows the build-script classpath only. The Kotlin compiler and the app's own stdlib
+are resolved later in separate configurations and are deliberately NOT reported here (the stdlib that does
+appear in this tree is Gradle's own build-script Kotlin, which would be misleading).
+
 It prints a Markdown summary (CI appends it to the job summary) and exits non-zero when:
   * no KGP is found in the build classpath,
   * the resolved KGP version differs from `kotlin` in gradle/libs.versions.toml,
@@ -25,8 +29,6 @@ COORD = re.compile(r"([A-Za-z0-9_.\-]+):([A-Za-z0-9_.\-]+):([^\s:]+)(?:\s+->\s+(
 
 WATCHED = {
     "org.jetbrains.kotlin:kotlin-gradle-plugin": "Kotlin Gradle plugin (KGP)",
-    "org.jetbrains.kotlin:kotlin-compiler-embeddable": "Kotlin compiler (embeddable)",
-    "org.jetbrains.kotlin:kotlin-stdlib": "Kotlin stdlib",
     "com.android.tools.build:gradle": "Android Gradle Plugin (AGP)",
     "org.jetbrains.kotlin.plugin.compose:org.jetbrains.kotlin.plugin.compose.gradle.plugin": "Compose compiler plugin",
     "org.jetbrains.kotlin.android:org.jetbrains.kotlin.android.gradle.plugin": "Separate kotlin-android plugin (must be absent)",
