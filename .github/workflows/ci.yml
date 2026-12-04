@@ -1,0 +1,99 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main, "feature/**"]
+
+# Least privilege: the workflow can only read the repository. It uses no secrets.
+permissions:
+  contents: read
+
+# A newer push to the same branch or PR cancels the older, now useless run.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Lint, unit tests, debug APK
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    env:
+      # This repository uses Git's SHA-256 object format. Without this, actions/checkout
+      # creates a SHA-1 repository and cannot fetch the commit ("couldn't find remote ref").
+      GIT_DEFAULT_HASH: sha256
+
+    steps:
+      - name: Check out code
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      # Also validates the Gradle wrapper JAR checksum and caches Gradle downloads.
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Accept Android SDK licenses
+        run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
+
+      # Records which Kotlin Gradle plugin and AGP Gradle really resolved, and fails if they differ
+      # from gradle/libs.versions.toml or if the separate kotlin-android plugin is present.
+      - name: Verify resolved Kotlin and AGP versions
+        shell: bash
+        run: |
+          ./gradlew --quiet buildEnvironment > "$RUNNER_TEMP/build-environment.txt"
+          echo "Raw evidence (matching lines of the dependency tree):"
+          grep -E "kotlin-gradle-plugin|com\.android\.tools\.build:gradle|plugin\.compose|kotlin\.android" \
+            "$RUNNER_TEMP/build-environment.txt" | sort -u
+          python3 .github/scripts/verify_kotlin_resolution.py < "$RUNNER_TEMP/build-environment.txt" \
+            | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - name: Lint
+        run: ./gradlew lintDebug --stacktrace
+
+      - name: Unit tests
+        run: ./gradlew testDebugUnitTest --stacktrace
+
+      - name: Summarize unit test results
+        if: always()
+        run: |
+          python3 - <<'PY' | tee -a "$GITHUB_STEP_SUMMARY"
+          import glob, xml.etree.ElementTree as ET
+          total = failed = skipped = 0
+          for path in glob.glob("app/build/test-results/testDebugUnitTest/*.xml"):
+              suite = ET.parse(path).getroot()
+              total += int(suite.get("tests", 0))
+              failed += int(suite.get("failures", 0)) + int(suite.get("errors", 0))
+              skipped += int(suite.get("skipped", 0))
+          print(f"Unit tests: {total} run, {failed} failed, {skipped} skipped")
+          PY
+
+      - name: Build debug APK
+        run: ./gradlew assembleDebug --stacktrace
+
+      - name: Upload debug APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: studyflow-debug-apk
+          path: app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
+          retention-days: 7
+
+      # Reports are only stored when something failed, to keep artifact storage small.
+      - name: Upload reports on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: failure-reports
+          path: |
+            app/build/reports/lint-results-debug.html
+            app/build/reports/tests/testDebugUnitTest/
+          if-no-files-found: ignore
+          retention-days: 3
