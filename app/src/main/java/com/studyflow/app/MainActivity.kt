@@ -1,5 +1,6 @@
 package com.studyflow.app
 
+import android.content.res.Configuration
 import android.graphics.Color
 import android.os.Bundle
 import androidx.activity.ComponentActivity
@@ -15,25 +16,27 @@ import com.studyflow.app.ui.theme.StudyFlowTheme
 
 class MainActivity : ComponentActivity() {
 
+    /** The theme the system bars were last configured for, so the same style is never applied twice. */
+    private var appliedDarkBars: Boolean? = null
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         val container = (application as StudyFlowApplication).container
+
+        // The saved theme is already in memory (read in StudyFlowApplication), so the bars can match
+        // it from the very first frame, even when it differs from the phone's theme.
+        val phoneIsDark = (resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) ==
+            Configuration.UI_MODE_NIGHT_YES
+        applySystemBars(container.themePreferenceRepository.themeMode.value.isDark(phoneIsDark))
+
         setContent {
             val themeMode by container.themePreferenceRepository.themeMode.collectAsStateWithLifecycle()
             val darkTheme = themeMode.isDark(systemIsDark = isSystemInDarkTheme())
 
-            // Status and navigation bar icons must follow the chosen theme, which can differ from the phone's.
+            // Later theme changes (for example from a future picker) restyle the bars. On the first
+            // composition this is a no-op because onCreate already applied the same style.
             DisposableEffect(darkTheme) {
-                enableEdgeToEdge(
-                    statusBarStyle = SystemBarStyle.auto(
-                        Color.TRANSPARENT,
-                        Color.TRANSPARENT,
-                    ) { darkTheme },
-                    navigationBarStyle = SystemBarStyle.auto(
-                        LIGHT_NAV_SCRIM,
-                        DARK_NAV_SCRIM,
-                    ) { darkTheme },
-                )
+                applySystemBars(darkTheme)
                 onDispose {}
             }
 
@@ -41,6 +44,16 @@ class MainActivity : ComponentActivity() {
                 HomeRoute(repository = container.appInfoRepository)
             }
         }
+    }
+
+    /** Status and navigation bar icons must follow the chosen theme, which can differ from the phone's. */
+    private fun applySystemBars(darkTheme: Boolean) {
+        if (appliedDarkBars == darkTheme) return
+        appliedDarkBars = darkTheme
+        enableEdgeToEdge(
+            statusBarStyle = SystemBarStyle.auto(Color.TRANSPARENT, Color.TRANSPARENT) { darkTheme },
+            navigationBarStyle = SystemBarStyle.auto(LIGHT_NAV_SCRIM, DARK_NAV_SCRIM) { darkTheme },
+        )
     }
 
     private companion object {
