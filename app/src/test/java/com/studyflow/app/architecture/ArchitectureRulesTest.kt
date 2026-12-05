@@ -53,4 +53,23 @@ class ArchitectureRulesTest {
     fun dataLayerDoesNotDependOnUi() {
         assertNoImports("data", listOf("com.studyflow.app.ui", "androidx.compose"))
     }
+
+    /**
+     * Free and Plus users get identical visual quality, so the design system must not know about
+     * plans at all. This guards the theme (and, once it exists, the shared components folder).
+     */
+    @Test
+    fun designSystemKnowsNothingAboutPlansOrTiers() {
+        val forbidden = Regex("""\b(plus|premium|tier|subscription|entitlement|billing|paywall|isPro)\b""", RegexOption.IGNORE_CASE)
+        val dirs = listOf("ui/theme", "ui/components").map { File(sourceRoot, it) }.filter { it.isDirectory }
+        assertTrue("Design-system directories not found", dirs.isNotEmpty())
+        val violations = dirs.flatMap { dir ->
+            dir.walkTopDown().filter { it.isFile && it.extension == "kt" }.flatMap { file ->
+                file.readLines().withIndex()
+                    .filter { forbidden.containsMatchIn(it.value) }
+                    .map { "${file.name}:${it.index + 1}" }
+            }.toList()
+        }
+        assertTrue("Design system references plans or tiers: $violations", violations.isEmpty())
+    }
 }
