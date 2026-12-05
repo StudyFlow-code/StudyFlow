@@ -70,9 +70,11 @@ class StudyFlowTypographyTest {
             val l = latin.roles.getValue(role)
             assertTrue("latin.$role ratio", l.lineHeight.sp / l.fontSize.sp >= 1.3f)
         }
-        // Arabic letters carry marks above and below the line, so every role gets more room.
+        // Arabic letters carry marks above and below the line, so every text role gets more room.
+        // Number roles only show digits (no marks), so the large ones may be a little tighter.
         arabic.roles.forEach { (name, style) ->
-            assertTrue("arabic.$name ratio", style.lineHeight.sp / style.fontSize.sp >= 1.15f)
+            val minimum = if (name.startsWith("number")) 1.1f else 1.15f
+            assertTrue("arabic.$name ratio", style.lineHeight.sp / style.fontSize.sp >= minimum)
         }
         textRoles.forEach { role ->
             val a = arabic.roles.getValue(role)
