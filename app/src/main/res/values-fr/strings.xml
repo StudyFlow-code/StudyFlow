@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The brand name is written in Latin letters in every language. Only this entry exists for now:
+         it makes the build list this language (generated locale config) so per-app language can be
+         chosen. The UI strings are translated in Phase 1, Milestone 8. -->
+    <string name="app_name">StudyFlow</string>
+</resources>

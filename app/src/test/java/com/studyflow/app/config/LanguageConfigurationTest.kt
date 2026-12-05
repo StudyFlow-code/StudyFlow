@@ -31,6 +31,13 @@ class LanguageConfigurationTest {
     }
 
     @Test
+    fun frenchAndArabicResourceFoldersExistSoTheyAppearInTheGeneratedLocaleConfig() {
+        listOf("fr", "ar").forEach {
+            assertTrue(text("src/main/res/values-$it/strings.xml").contains("""name="app_name">StudyFlow<"""))
+        }
+    }
+
+    @Test
     fun noManualLocaleConfigExistsBecauseItBreaksTheGeneratedOne() {
         assertTrue(!File("src/main/res/xml/locale_config.xml").exists())
         assertTrue(!text("src/main/AndroidManifest.xml").contains("android:localeConfig"))
