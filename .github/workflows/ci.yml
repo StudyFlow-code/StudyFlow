@@ -78,6 +78,10 @@ jobs:
       - name: Build debug APK
         run: ./gradlew assembleDebug --stacktrace
 
+      # Proves the build produced a locale config for en/fr/ar and kept the autoStoreLocales service.
+      - name: Verify generated locale config
+        run: python3 .github/scripts/verify_locale_config.py | tee -a "$GITHUB_STEP_SUMMARY"
+
       - name: Upload debug APK
         uses: actions/upload-artifact@v4
         with:

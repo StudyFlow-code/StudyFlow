@@ -3,18 +3,26 @@ package com.studyflow.app
 import android.content.res.Configuration
 import android.graphics.Color
 import android.os.Bundle
-import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.appcompat.app.AppCompatActivity
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.studyflow.app.ui.home.HomeRoute
+import com.studyflow.app.ui.language.DebugLanguagePanel
 import com.studyflow.app.ui.theme.StudyFlowTheme
 
-class MainActivity : ComponentActivity() {
+/**
+ * Extends AppCompatActivity because Android requires it for per-app language on Compose apps
+ * (AppCompatDelegate.setApplicationLocales), see docs/adr/0002-per-app-language.md.
+ */
+class MainActivity : AppCompatActivity() {
 
     /** The theme the system bars were last configured for, so the same style is never applied twice. */
     private var appliedDarkBars: Boolean? = null
@@ -41,7 +49,15 @@ class MainActivity : ComponentActivity() {
             }
 
             StudyFlowTheme(themeMode = themeMode) {
-                HomeRoute(repository = container.appInfoRepository)
+                Box {
+                    HomeRoute(repository = container.appInfoRepository)
+                    if (BuildConfig.DEBUG) {
+                        DebugLanguagePanel(
+                            repository = container.languageRepository,
+                            modifier = Modifier.align(Alignment.BottomCenter),
+                        )
+                    }
+                }
             }
         }
     }
