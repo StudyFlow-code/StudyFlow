@@ -89,6 +89,15 @@ jobs:
           python3 .github/scripts/verify_release_has_no_debug_tools.py \
             app/build/outputs/apk/debug/*.apk app/build/outputs/apk/release/*.apk | tee -a "$GITHUB_STEP_SUMMARY"
 
+      # Checks glyph coverage (French, Arabic, digits, joining features) of the bundled fonts, and that both
+      # font files are inside the debug and release APKs byte-for-byte. fontTools is a CI-only tool.
+      - name: Verify bundled fonts
+        shell: bash
+        run: |
+          python3 -m pip install --quiet fonttools==4.67.0 || python3 -m pip install --quiet --break-system-packages fonttools==4.67.0
+          python3 .github/scripts/verify_fonts.py \
+            app/build/outputs/apk/debug/*.apk app/build/outputs/apk/release/*.apk | tee -a "$GITHUB_STEP_SUMMARY"
+
       # Proves the build produced a locale config for en/fr/ar and kept the autoStoreLocales service.
       - name: Verify generated locale config
         shell: bash

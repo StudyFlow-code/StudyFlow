@@ -4,7 +4,7 @@ Every third-party library, tool, font, icon, animation or other asset used by St
 must be listed here with its license **before** it is merged. Only free resources with a
 verified, compatible license are allowed. Prefer permissive licenses (Apache-2.0, MIT, BSD, OFL).
 
-_Last updated: Phase 1, Milestone 2 (per-app language)._
+_Last updated: Phase 1, Milestone 3 (fonts and typography)._
 
 ## Libraries shipped inside the app
 
@@ -21,6 +21,17 @@ _Last updated: Phase 1, Milestone 2 (per-app language)._
 | Kotlin standard library | 2.4.21 | Apache-2.0 | Language runtime | https://github.com/JetBrains/kotlin |
 | kotlinx.coroutines | transitive | Apache-2.0 | Asynchronous code and `Flow` | https://github.com/Kotlin/kotlinx.coroutines |
 
+## Fonts shipped inside the app
+
+Both fonts are licensed under the **SIL Open Font License 1.1** (free for apps, no attribution screen required, but the license text and copyright notice must travel with the font: the full texts are bundled in the APK at `assets/licenses/` and copied in `app/src/main/assets/licenses/`). Neither license declares a Reserved Font Name. Both files are used **unmodified**; their SHA-256 is recorded here and checked by a unit test and by CI. Source: the open Google Fonts repository (https://github.com/google/fonts, directory `ofl/`).
+
+| Font | Version | Used for | File (`res/font/`) | Size | SHA-256 | Copyright / upstream |
+|---|---|---|---|---|---|---|
+| Manrope (variable, weights 200-800) | 4.505 | English and French text | `manrope_variable.ttf` | 164,700 bytes | `3ae11c49db0455a3cc33e37d380f20fdb8c7f8b41dc07625c177e3d87a9d6ae6` | Copyright 2019 The Manrope Project Authors, https://github.com/googlefonts/manrope |
+| Vazirmatn (variable, weights 100-900) | 33.003 | Arabic text (also Latin letters and digits inside Arabic screens) | `vazirmatn_variable.ttf` | 241,328 bytes | `696249a2c74b39ffdef55de4df2809c5b639d3ff80d618d8160a095d2fd49dca` | Copyright 2015 The Vazirmatn Project Authors, https://github.com/rastikerdar/vazirmatn |
+
+License texts: `app/src/main/assets/licenses/OFL-Manrope.txt` and `OFL-Vazirmatn.txt` (SIL OFL 1.1, https://openfontlicense.org). Font choice and comparison: `docs/typography.md`.
+
 ## Build tools (not shipped inside the app)
 
 | Tool | Version | License | Purpose |
@@ -29,6 +40,7 @@ _Last updated: Phase 1, Milestone 2 (per-app language)._
 | Gradle | 9.6.0 | Apache-2.0 | Build system |
 | Kotlin Gradle plugin / Compose compiler plugin | 2.4.21 | Apache-2.0 | Compiles Kotlin and Compose |
 | Android Lint | bundled with AGP | Apache-2.0 | Static analysis |
+| fontTools (Python, installed by CI only) | 4.67.0 | MIT | `.github/scripts/verify_fonts.py` checks font glyph coverage and that fonts are present unchanged in the APKs |
 
 ## Test-only libraries (not shipped inside the app)
 
