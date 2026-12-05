@@ -2,8 +2,8 @@ package com.studyflow.app.data.locale
 
 import android.content.Context
 import androidx.appcompat.app.AppCompatDelegate
+import androidx.core.app.LocaleManagerCompat
 import androidx.core.os.LocaleListCompat
-import androidx.core.os.LocaleManagerCompat
 
 /**
  * Uses AppCompat's documented per-app language API. On Android 13+ it forwards to the system
