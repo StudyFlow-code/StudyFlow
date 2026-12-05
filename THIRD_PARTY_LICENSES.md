@@ -4,13 +4,14 @@ Every third-party library, tool, font, icon, animation or other asset used by St
 must be listed here with its license **before** it is merged. Only free resources with a
 verified, compatible license are allowed. Prefer permissive licenses (Apache-2.0, MIT, BSD, OFL).
 
-_Last updated: Phase 0 (foundation)._
+_Last updated: Phase 1, Milestone 2 (per-app language)._
 
 ## Libraries shipped inside the app
 
 | Library | Version | License | Purpose | Source |
 |---|---|---|---|---|
 | AndroidX Core KTX (`androidx.core:core-ktx`) | 1.16.0 | Apache-2.0 | Kotlin extensions for Android framework APIs | https://developer.android.com/jetpack/androidx |
+| AndroidX AppCompat (`androidx.appcompat:appcompat`) | 1.8.0 | Apache-2.0 | Per-app language (`AppCompatDelegate.setApplicationLocales`, `AppCompatActivity`) on Android 8-12 and 13+ | https://developer.android.com/jetpack/androidx/releases/appcompat |
 | AndroidX Activity Compose (`androidx.activity:activity-compose`) | 1.10.1 | Apache-2.0 | `ComponentActivity`, `setContent`, edge-to-edge | https://developer.android.com/jetpack/androidx |
 | AndroidX Lifecycle Runtime Compose | 2.9.1 | Apache-2.0 | `collectAsStateWithLifecycle` | https://developer.android.com/jetpack/androidx |
 | AndroidX Lifecycle ViewModel Compose | 2.9.1 | Apache-2.0 | `ViewModel` support for MVVM | https://developer.android.com/jetpack/androidx |

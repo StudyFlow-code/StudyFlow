@@ -39,6 +39,13 @@ android {
         buildConfig = true
     }
 
+    androidResources {
+        // The system language picker (Android 13+) lists the languages found in the app's resources.
+        generateLocaleConfig = true
+        // StudyFlow supports English, French and Arabic. Filtering also drops unused library translations.
+        localeFilters += listOf("en", "fr", "ar")
+    }
+
     lint {
         abortOnError = true
         warningsAsErrors = false
@@ -47,6 +54,9 @@ android {
 
 dependencies {
     implementation(libs.androidx.core.ktx)
+    // Required by Android's documented per-app language support (AppCompatDelegate.setApplicationLocales),
+    // see docs/adr/0002-per-app-language.md.
+    implementation(libs.androidx.appcompat)
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.lifecycle.runtime.compose)
     implementation(libs.androidx.lifecycle.viewmodel.compose)

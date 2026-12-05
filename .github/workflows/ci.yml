@@ -78,6 +78,22 @@ jobs:
       - name: Build debug APK
         run: ./gradlew assembleDebug --stacktrace
 
+      # The release variant must also compile (R8 enabled, unsigned: signing belongs to Phase 6) and must not
+      # contain the debug-only tools that the debug APK shows.
+      - name: Build release APK (unsigned)
+        run: ./gradlew assembleRelease --stacktrace
+
+      - name: Verify debug tools are absent from release
+        shell: bash
+        run: |
+          python3 .github/scripts/verify_release_has_no_debug_tools.py \
+            app/build/outputs/apk/debug/*.apk app/build/outputs/apk/release/*.apk | tee -a "$GITHUB_STEP_SUMMARY"
+
+      # Proves the build produced a locale config for en/fr/ar and kept the autoStoreLocales service.
+      - name: Verify generated locale config
+        shell: bash
+        run: python3 .github/scripts/verify_locale_config.py | tee -a "$GITHUB_STEP_SUMMARY"
+
       - name: Upload debug APK
         uses: actions/upload-artifact@v4
         with:

@@ -1,6 +1,9 @@
 package com.studyflow.app
 
 import android.app.Application
+import com.studyflow.app.data.locale.AndroidSystemLocaleSource
+import com.studyflow.app.data.locale.AppCompatApplicationLocaleStore
+import com.studyflow.app.data.repository.DefaultLanguageRepository
 import com.studyflow.app.data.repository.SharedPreferencesThemePreferenceRepository
 import com.studyflow.app.di.AppContainer
 import com.studyflow.app.di.DefaultAppContainer
@@ -25,6 +28,10 @@ class StudyFlowApplication : Application() {
                     SharedPreferencesThemePreferenceRepository.PREFERENCES_NAME,
                     MODE_PRIVATE,
                 ),
+            ),
+            languageRepository = DefaultLanguageRepository(
+                store = AppCompatApplicationLocaleStore,
+                systemLocales = AndroidSystemLocaleSource(this),
             ),
         )
     }
