@@ -18,6 +18,10 @@ Semantic roles live in `StudyFlowColors` (dark and light instances). Every text/
 
 Subject colors are a fixed list of eight, never cycled. Some fall under 3:1 on white, so a subject is always shown with its name or an icon, never by color alone.
 
+## Typography (Milestone 3)
+
+Manrope for English and French, Vazirmatn for Arabic, each one bundled variable font file. The type scale lives in `StudyFlowTypography` (one complete table per script), is chosen from the active app language by `StudyFlowTheme`, and is mapped onto Material's typography slots, so stock components and existing screens use it without per-screen styles. Full details, tokens, rules and limitations: [docs/typography.md](typography.md).
+
 ## Chart direction rule
 
 Defined now, implemented when the first chart is built (no chart helper exists yet).
@@ -29,4 +33,4 @@ Defined now, implemented when the first chart is built (no chart helper exists y
 
 ## Not done yet
 
-Fonts and typography, icons and launcher, components, motion behavior and reduced motion, French and Arabic strings, per-app language, adaptive layout.
+Icons and launcher, components, motion behavior and reduced motion, French and Arabic strings, adaptive layout (including any tablet-specific type scaling).
