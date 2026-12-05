@@ -21,7 +21,7 @@ Users must pick English, French or Arabic independently of the phone language, o
 - `generateLocaleConfig = true`, `unqualifiedResLocale=en-US`, and `localeFilters` limited to `en`, `fr`, `ar`, so the generated config lists exactly the supported languages and unused library translations are dropped.
 - `generateLocaleConfig` lists only languages found in the app's own resources (CI showed library translations do not add French or Arabic). So `values-fr` and `values-ar` each contain just `app_name` (the brand name, identical in every language) until Milestone 8 adds the translations. Lint's `MissingTranslation` is ignored in `values/strings.xml` only until then, with a comment to remove it.
 - Domain stays pure Kotlin: `AppLanguage` (selection and fallback rules) and `LanguageRepository`. `DefaultLanguageRepository` talks to two small interfaces, implemented with AppCompat / `LocaleManagerCompat`, so the rules are unit-tested on the JVM.
-- The real Settings screen waits for the navigation decision. A debug-build-only panel on the home screen lets the owner exercise the mechanism; it is replaced by the reusable picker later.
+- The real Settings screen waits for the navigation decision. A panel that lets the owner exercise the mechanism lives only in the `debug` source set (`DebugOverlay`; `src/release` has an empty version), so it is not in release builds. It is replaced by the reusable picker later.
 
 ## Consequences
 

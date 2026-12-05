@@ -15,7 +15,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.studyflow.app.ui.home.HomeRoute
-import com.studyflow.app.ui.language.DebugLanguagePanel
+import com.studyflow.app.ui.debug.DebugOverlay
 import com.studyflow.app.ui.theme.StudyFlowTheme
 
 /**
@@ -51,12 +51,10 @@ class MainActivity : AppCompatActivity() {
             StudyFlowTheme(themeMode = themeMode) {
                 Box {
                     HomeRoute(repository = container.appInfoRepository)
-                    if (BuildConfig.DEBUG) {
-                        DebugLanguagePanel(
-                            repository = container.languageRepository,
-                            modifier = Modifier.align(Alignment.BottomCenter),
-                        )
-                    }
+                    DebugOverlay(
+                        languageRepository = container.languageRepository,
+                        modifier = Modifier.align(Alignment.BottomCenter),
+                    )
                 }
             }
         }

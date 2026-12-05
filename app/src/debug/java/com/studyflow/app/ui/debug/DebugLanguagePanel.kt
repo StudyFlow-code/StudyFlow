@@ -1,4 +1,4 @@
-package com.studyflow.app.ui.language
+package com.studyflow.app.ui.debug
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
@@ -20,13 +20,14 @@ import com.studyflow.app.domain.repository.LanguageRepository
 import com.studyflow.app.ui.theme.StudyFlowTheme
 
 /**
- * TEMPORARY, debug builds only: lets the owner exercise per-app language switching on a phone before
+ * TEMPORARY. Lives in the `debug` source set, so it is not part of release builds at all.
+ * Lets the owner exercise per-app language switching on a phone before
  * the real Settings screen exists (it waits for the navigation decision). It is not translated on
  * purpose and is replaced by the reusable language picker in a later Phase 1 milestone.
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun DebugLanguagePanel(
+internal fun DebugLanguagePanel(
     repository: LanguageRepository,
     modifier: Modifier = Modifier,
 ) {
