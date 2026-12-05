@@ -98,6 +98,17 @@ jobs:
           python3 .github/scripts/verify_fonts.py \
             app/build/outputs/apk/debug/*.apk app/build/outputs/apk/release/*.apk | tee -a "$GITHUB_STEP_SUMMARY"
 
+      - name: Report APK sizes
+        shell: bash
+        run: |
+          {
+            echo "### APK sizes"
+            echo
+            for f in app/build/outputs/apk/debug/*.apk app/build/outputs/apk/release/*.apk; do
+              echo "- \`$(basename "$f")\`: $(stat -c %s "$f") bytes"
+            done
+          } | tee -a "$GITHUB_STEP_SUMMARY"
+
       # Proves the build produced a locale config for en/fr/ar and kept the autoStoreLocales service.
       - name: Verify generated locale config
         shell: bash
