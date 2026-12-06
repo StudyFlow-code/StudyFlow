@@ -41,7 +41,7 @@ License texts: `app/src/main/assets/licenses/OFL-Manrope.txt` and `OFL-Vazirmatn
 | Kotlin Gradle plugin / Compose compiler plugin | 2.4.21 | Apache-2.0 | Compiles Kotlin and Compose |
 | Android Lint | bundled with AGP | Apache-2.0 | Static analysis |
 | fontTools (Python, installed by CI only) | 4.67.0 | MIT | `.github/scripts/verify_fonts.py` checks font glyph coverage and that fonts are present unchanged in the APKs; `tools/brand/generate_brand_assets.py --check` confirms the logo files are up to date |
-| Playwright for Python (developer machine only, never in CI or the app) | any | Apache-2.0 | `tools/brand/render_preview.py` draws the preview contact sheet |
+| Playwright for Python (developer machine only, never in CI or the app) | not pinned | Apache-2.0 | `tools/brand/render_preview.py` draws the preview contact sheet |
 
 ## Test-only libraries (not shipped inside the app)
 
