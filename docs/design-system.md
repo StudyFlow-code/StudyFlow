@@ -22,6 +22,10 @@ Subject colors are a fixed list of eight, never cycled. Some fall under 3:1 on w
 
 Manrope for English and French, Vazirmatn for Arabic, each one bundled variable font file. The type scale lives in `StudyFlowTypography` (one complete table per script), is chosen from the active app language by `StudyFlowTheme`, and is mapped onto Material's typography slots, so stock components and existing screens use it without per-screen styles. Full details, tokens, rules and limitations: [docs/typography.md](typography.md).
 
+## Logo and launcher icon (Milestone 4)
+
+The "Flow Step" symbol (a continuous S ending in a separate node), the primary logo with wordmark, and the adaptive launcher icon with a monochrome layer for themed icons. All colors are existing tokens. Concept comparison, construction, safe zone, usage rules and limitations: [docs/brand-identity.md](brand-identity.md).
+
 ## Chart direction rule
 
 Defined now, implemented when the first chart is built (no chart helper exists yet).
@@ -33,4 +37,4 @@ Defined now, implemented when the first chart is built (no chart helper exists y
 
 ## Not done yet
 
-Icons and launcher, components, motion behavior and reduced motion, French and Arabic strings, adaptive layout (including any tablet-specific type scaling).
+Components, motion behavior and reduced motion, French and Arabic strings, adaptive layout (including any tablet-specific type scaling).

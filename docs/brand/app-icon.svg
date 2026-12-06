@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="108" height="108" viewBox="0 0 108 108" role="img" aria-label="StudyFlow app icon">
+<title>StudyFlow app icon</title>
+<defs><linearGradient id="bg" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="108" y2="108"><stop offset="0" stop-color="#17205C"/><stop offset="1" stop-color="#080D24"/></linearGradient><linearGradient id="g" gradientUnits="userSpaceOnUse" x1="40" y1="22" x2="68" y2="86"><stop offset="0" stop-color="#7C5CFF"/><stop offset="1" stop-color="#3E8BFF"/></linearGradient></defs>
+<rect width="108" height="108" fill="url(#bg)"/>
+<path d="M58.17,27.66C53.1,26.01 47.54,27.5 43.97,31.47C40.4,35.43 39.5,41.12 41.67,45.99C43.84,50.86 48.67,54 54,54C59.33,54 64.16,57.14 66.33,62.01C68.5,66.88 67.6,72.57 64.03,76.53C60.46,80.5 54.9,81.99 49.83,80.34" fill="none" stroke="url(#g)" stroke-width="9.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M73.09,38.16C73.09,41.36 70.5,43.96 67.29,43.96C64.09,43.96 61.49,41.36 61.49,38.16C61.49,34.95 64.09,32.36 67.29,32.36C70.5,32.36 73.09,34.95 73.09,38.16Z" fill="#FFFFFF"/>
+</svg>
