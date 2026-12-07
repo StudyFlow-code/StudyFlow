@@ -35,3 +35,7 @@ hs_err_pid*
 
 # Claude Code local settings
 .claude/settings.local.json
+
+# Python bytecode (from the tools/ and .github/scripts helpers)
+__pycache__/
+*.pyc
