@@ -22,23 +22,24 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.unit.dp
 import com.studyflow.app.ui.theme.StudyFlowTheme
 
 /**
- * The StudyFlow button. One component, four [ButtonVariant]s.
+ * The StudyFlow button: a pill with one component and four [ButtonVariant]s.
  *
- * - The button grows with its [text] (it wraps to several lines for long French or Arabic words) and is
- *   never shorter than the 48 dp touch target. Give it `Modifier.fillMaxWidth()` for a full-width button.
- * - While [loading] it keeps its width, shows a small spinner and ignores taps. Pass [loadingDescription]
+ * - Primary is the brand gradient with a white label and a soft light edge on top. Outlined has a gradient
+ *   outline. Secondary is a raised surface. Text is a label only.
+ * - It grows with its [text] (wrapping to several lines for long French or Arabic words) and is never
+ *   shorter than the 48 dp touch target. Use `Modifier.fillMaxWidth()` for a full-width button.
+ * - [leadingContent] and [trailingContent] take icons (see [StudyFlowIcon]); the trailing arrow mirrors in Arabic.
+ * - While [loading] it keeps its width, shows a small spinner and ignores taps; pass [loadingDescription]
  *   (already translated) so screen readers announce the state.
- * - When [enabled] is false it looks inactive and TalkBack reads it as disabled.
+ * - When [enabled] is false it looks flat and inactive and TalkBack reads it as disabled.
  * - A visible focus ring appears for keyboard and switch-access focus.
- * - [leadingContent] is an optional icon, placed at the start (the right side in Arabic).
  *
  * The component has no text of its own, so every label comes translated from the caller.
  */
@@ -52,10 +53,11 @@ fun StudyFlowButton(
     loading: Boolean = false,
     loadingDescription: String? = null,
     leadingContent: (@Composable RowScope.() -> Unit)? = null,
+    trailingContent: (@Composable RowScope.() -> Unit)? = null,
 ) {
     val colors = StudyFlowTheme.colors
     val spacing = StudyFlowTheme.spacing
-    val shape = StudyFlowTheme.shapes.control
+    val shape = StudyFlowTheme.shapes.pill
     val interactionSource = remember { MutableInteractionSource() }
     val focused by interactionSource.collectIsFocusedAsState()
 
@@ -64,15 +66,21 @@ fun StudyFlowButton(
         if (spec.containerColors.size == 1) SolidColor(spec.containerColors.first())
         else Brush.horizontalGradient(spec.containerColors)
     }
-    val borderColor = if (focused) colors.focusRing else spec.borderColor
-    val borderWidth = if (focused) ComponentSizes.FocusRingWidth else StudyFlowTheme.elevation.hairline
+    val hairline = StudyFlowTheme.elevation.hairline
+    val edge: Modifier = when {
+        focused -> Modifier.border(ComponentSizes.FocusRingWidth, colors.focusRing, shape)
+        spec.borderColors.size == 1 -> Modifier.border(hairline, spec.borderColors.first(), shape)
+        spec.borderColors.size > 1 -> Modifier.border(hairline, Brush.horizontalGradient(spec.borderColors), shape)
+        spec.highlight -> Modifier.border(hairline, Brush.verticalGradient(colors.highlightEdge()), shape)
+        else -> Modifier
+    }
 
     Row(
         modifier = modifier
             .defaultMinSize(minWidth = ComponentSizes.MinTouchTarget, minHeight = ComponentSizes.MinTouchTarget)
             .clip(shape)
             .background(brush = fill, shape = shape)
-            .then(if (borderColor != null) Modifier.border(borderWidth, borderColor, shape) else Modifier)
+            .then(edge)
             .semantics { if (loading && loadingDescription != null) stateDescription = loadingDescription }
             .clickable(
                 interactionSource = interactionSource,
@@ -87,9 +95,9 @@ fun StudyFlowButton(
     ) {
         if (loading) {
             CircularProgressIndicator(
-                modifier = Modifier.size(18.dp),
+                modifier = Modifier.size(ComponentSizes.ButtonSpinner),
                 color = spec.contentColor,
-                strokeWidth = 2.dp,
+                strokeWidth = ComponentSizes.FocusRingWidth,
             )
         } else {
             leadingContent?.invoke(this)
@@ -101,5 +109,6 @@ fun StudyFlowButton(
             textAlign = TextAlign.Center,
             modifier = Modifier.weight(1f, fill = false),
         )
+        if (!loading) trailingContent?.invoke(this)
     }
 }

@@ -56,6 +56,15 @@ class ComponentSourceRulesTest {
     }
 
     @Test
+    fun everySizeIsANamedConstant() {
+        // Dimensions live in ComponentSizes (ComponentSpecs.kt) or come from the spacing tokens, never as literals.
+        val literal = Regex("""\b\d+(\.\d+)?\.dp\b""")
+        val found = files.filter { it.name != "ComponentSpecs.kt" }
+            .flatMap { f -> codeLines(f).filter { literal.containsMatchIn(it.second) }.map { "${f.name}:${it.first}" } }
+        assertEquals(emptyList<String>(), found)
+    }
+
+    @Test
     fun noFixedHeightsOrWidthsThatCouldClipText() {
         assertEquals(emptyList<String>(), violations(Regex("""\.(height|width)\(\s*\d+(\.\d+)?\.dp\s*\)""")))
     }
@@ -77,9 +86,9 @@ class ComponentSourceRulesTest {
     @Test
     fun everyPublicComponentIsDocumentedAndTakesAModifier() {
         val expected = setOf(
-            "StudyFlowButton", "StudyFlowCard", "StudyFlowDivider", "SectionHeader", "StudyFlowTextField",
-            "SubjectChip", "StudyFlowProgressBar", "StudyFlowProgressCard", "StudyFlowLoadingIndicator",
-            "StudyFlowEmptyState",
+            "StudyFlowButton", "StudyFlowCard", "StudyFlowIconTile", "StudyFlowDivider", "SectionHeader",
+            "StudyFlowTextField", "SubjectChip", "StudyFlowProgressBar", "StudyFlowProgressRing",
+            "StudyFlowProgressCard", "StudyFlowLoadingIndicator", "StudyFlowEmptyState", "StudyFlowIcon",
         )
         val found = mutableSetOf<String>()
         for (file in files) {

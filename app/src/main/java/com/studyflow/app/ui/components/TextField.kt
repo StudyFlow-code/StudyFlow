@@ -1,6 +1,8 @@
 package com.studyflow.app.ui.components
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.layout.Arrangement
@@ -21,20 +23,25 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.error
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.VisualTransformation
 import com.studyflow.app.ui.theme.StudyFlowTheme
 
 /**
- * The StudyFlow text field: the label sits above the box (so it never gets squeezed or clipped in French or
- * Arabic), the box has a 1 dp outline that becomes a 2 dp focus ring, and an error shows a thicker error-colored outline and
- * the [errorText] message, so an error is never shown by color alone and is also announced by TalkBack.
+ * The StudyFlow text field. The label sits above the box (so it is never squeezed or clipped in French or
+ * Arabic); the box has a soft filled surface and a 1 dp outline that becomes a 2 dp focus ring with a faint
+ * brand tint. An error shows an error-colored outline, a warning icon and the [errorText] message, so it is
+ * never shown by color alone, and TalkBack announces it.
  *
  * - [supportingText] is a hint under the box; [errorText] replaces it while it is not null.
- * - [leadingContent] and [trailingContent] are optional icons or small controls inside the box.
+ * - [leadingContent] is an optional icon inside the box. [trailingContent] replaces the built-in trailing
+ *   icon (the warning on errors).
+ * - Give [onClear] and [clearDescription] (already translated) to show a clear button while the field has text.
  * - The box grows with multi-line text ([singleLine] = false) and never has a fixed height.
- * - Text and cursor follow the writing direction of what is typed, and the layout mirrors in right-to-left.
+ * - The layout mirrors in right-to-left; the text follows the writing direction of what is typed.
  *
  * It holds no state: the caller owns [value].
  */
@@ -54,6 +61,8 @@ fun StudyFlowTextField(
     keyboardOptions: KeyboardOptions = KeyboardOptions.Default,
     keyboardActions: KeyboardActions = KeyboardActions.Default,
     visualTransformation: VisualTransformation = VisualTransformation.None,
+    onClear: (() -> Unit)? = null,
+    clearDescription: String? = null,
     leadingContent: (@Composable () -> Unit)? = null,
     trailingContent: (@Composable () -> Unit)? = null,
 ) {
@@ -89,19 +98,30 @@ fun StudyFlowTextField(
                         .fillMaxWidth()
                         .defaultMinSize(minHeight = ComponentSizes.TextFieldMinHeight)
                         .clip(shape)
+                        .background(spec.fill)
                         .border(spec.borderWidth, spec.border, shape)
-                        .padding(horizontal = spacing.md, vertical = spacing.sm),
-                    horizontalArrangement = Arrangement.spacedBy(spacing.xs),
+                        .padding(horizontal = spacing.md),
+                    horizontalArrangement = Arrangement.spacedBy(spacing.sm),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     leadingContent?.invoke()
-                    Box(modifier = Modifier.weight(1f)) {
+                    Box(modifier = Modifier.weight(1f).padding(vertical = spacing.sm)) {
                         if (value.isEmpty() && placeholder != null) {
                             Text(text = placeholder, style = typography.body, color = spec.placeholder)
                         }
                         innerTextField()
                     }
-                    trailingContent?.invoke()
+                    when {
+                        trailingContent != null -> trailingContent()
+                        errorText != null && enabled -> StudyFlowIcon(StudyFlowGlyph.Warning, tint = spec.icon)
+                        onClear != null && enabled && !readOnly && value.isNotEmpty() -> Box(
+                            modifier = Modifier
+                                .defaultMinSize(minWidth = ComponentSizes.MinTouchTarget, minHeight = ComponentSizes.MinTouchTarget)
+                                .clickable(role = Role.Button, onClick = onClear)
+                                .semantics { if (clearDescription != null) contentDescription = clearDescription },
+                            contentAlignment = Alignment.Center,
+                        ) { StudyFlowIcon(StudyFlowGlyph.Close, tint = spec.icon, size = ComponentSizes.IconSmall) }
+                    }
                 }
                 val message = errorText ?: supportingText
                 if (message != null) {

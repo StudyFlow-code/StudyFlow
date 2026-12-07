@@ -16,9 +16,10 @@ import androidx.compose.ui.text.style.TextAlign
 import com.studyflow.app.ui.theme.StudyFlowTheme
 
 /**
- * What a list or screen shows when it has nothing yet: a title, one calm sentence that says what to do next,
- * and an optional call to action. The [icon] slot takes any decorative composable (the app has no icon
- * set yet, so none is bundled). Everything is centered and grows with its text.
+ * What a list or screen shows when it has nothing yet, designed as one calm group: an optional large icon tile
+ * (put a [StudyFlowIcon] in the [icon] slot), a title, one sentence that says what to do next, and an optional
+ * call to action (a primary button, usually). Everything is centered and grows with its text, so long French or
+ * Arabic copy wraps instead of clipping.
  */
 @Composable
 fun StudyFlowEmptyState(
@@ -38,7 +39,10 @@ fun StudyFlowEmptyState(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(spacing.sm),
     ) {
-        icon?.invoke()
+        if (icon != null) {
+            StudyFlowIconTile(large = true) { icon() }
+            Spacer(Modifier.height(spacing.xs))
+        }
         Text(
             text = title,
             style = typography.title,

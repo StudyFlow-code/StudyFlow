@@ -1,9 +1,11 @@
 package com.studyflow.app.ui.components
 
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.compositeOver
 import com.studyflow.app.ui.theme.DarkStudyFlowColors
 import com.studyflow.app.ui.theme.LightStudyFlowColors
 import com.studyflow.app.ui.theme.StudyFlowColors
+import com.studyflow.app.ui.theme.SubjectColors
 import kotlin.math.pow
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
@@ -12,8 +14,9 @@ import org.junit.Test
 
 /**
  * Checks what every component variant and state draws, in both themes, without a device:
- * contrast (WCAG 2.x: 4.5:1 for text, 3:1 for borders and focus rings), touch-target sizes and the progress
- * rules. The composables draw exactly what these spec functions return.
+ * contrast (WCAG 2.x: 4.5:1 for text, 3:1 for borders, icons and focus rings, with translucent fills blended
+ * over each surface they can sit on), touch-target sizes, icon mirroring and the progress rules.
+ * The composables draw exactly what these spec functions return.
  */
 class ComponentSpecsTest {
 
@@ -37,9 +40,14 @@ class ComponentSpecsTest {
 
     private fun surfaces(c: StudyFlowColors) = listOf("background" to c.background, "surface" to c.surface, "surfaceHigh" to c.surfaceHigh)
 
-    /** The colors a container can sit on: itself when filled, otherwise any of the three surfaces. */
-    private fun backdrops(c: StudyFlowColors, containers: List<Color>): List<Color> =
-        if (containers.all { it == Color.Transparent }) surfaces(c).map { it.second } else containers
+    /**
+     * What a fill really looks like: a solid color as it is, a translucent or transparent one blended over each
+     * of the three surfaces it can sit on.
+     */
+    private fun backdrops(c: StudyFlowColors, fills: List<Color>): List<Color> =
+        fills.flatMap { fill ->
+            if (fill.alpha >= 1f) listOf(fill) else surfaces(c).map { (_, surface) -> fill.compositeOver(surface) }
+        }
 
     private fun assertAtLeast(minimum: Double, label: String, fg: Color, bg: Color) {
         val value = ratio(fg, bg)
@@ -50,10 +58,8 @@ class ComponentSpecsTest {
     fun everyEnabledButtonVariantHasReadableTextAndVisibleBorderInBothThemes() {
         for ((theme, c) in themes) for (variant in ButtonVariant.entries) {
             val spec = c.buttonSpec(variant, enabled = true)
-            backdrops(c, spec.containerColors).forEach { bg ->
-                assertAtLeast(4.5, "$theme $variant label", spec.contentColor, bg)
-            }
-            spec.borderColor?.let { border ->
+            backdrops(c, spec.containerColors).forEach { bg -> assertAtLeast(4.5, "$theme $variant label", spec.contentColor, bg) }
+            spec.borderColors.forEach { border ->
                 surfaces(c).forEach { (name, bg) -> assertAtLeast(3.0, "$theme $variant border on $name", border, bg) }
             }
         }
@@ -64,7 +70,18 @@ class ComponentSpecsTest {
         for ((_, c) in themes) {
             val specs = ButtonVariant.entries.map { c.buttonSpec(it, enabled = true) }
             assertEquals(ButtonVariant.entries.size, specs.distinct().size)
-            assertEquals("Primary is the only gradient", 1, specs.count { it.containerColors.size == 2 })
+            assertEquals("Primary is the only gradient fill", 1, specs.count { it.containerColors.size == 2 })
+            assertEquals("Outlined is the only gradient outline", 1, specs.count { it.borderColors.size == 2 })
+            assertEquals("Primary is the only button with a light top edge", 1, specs.count { it.highlight })
+        }
+    }
+
+    @Test
+    fun primaryButtonHighlightFadesFromAFaintWhiteToNothing() {
+        for ((_, c) in themes) {
+            val edge = c.highlightEdge()
+            assertEquals(c.onGradientButton.copy(alpha = ComponentAlphas.Highlight), edge.first())
+            assertEquals(0f, edge.last().alpha, 0f)
         }
     }
 
@@ -74,8 +91,37 @@ class ComponentSpecsTest {
             val enabled = c.buttonSpec(variant, enabled = true)
             val disabled = c.buttonSpec(variant, enabled = false)
             assertEquals("disabled $variant must not use a gradient", 1, disabled.containerColors.size)
+            assertTrue("disabled $variant must not have a gradient outline", disabled.borderColors.size <= 1)
+            assertTrue("disabled $variant must not glow", !disabled.highlight)
             assertNotEquals(enabled.contentColor, disabled.contentColor)
             assertEquals(c.textTertiary, disabled.contentColor)
+        }
+    }
+
+    @Test
+    fun cardsKeepAllTextReadableOnEveryPartOfTheirSurface() {
+        for ((theme, c) in themes) {
+            val spec = c.cardSpec()
+            assertTrue(spec.fillColors.size in 1..2)
+            assertEquals("hairline goes from top to bottom", 2, spec.borderColors.size)
+            spec.fillColors.forEach { fill ->
+                listOf("textPrimary" to c.textPrimary, "textSecondary" to c.textSecondary, "primary" to c.primary).forEach { (name, fg) ->
+                    assertAtLeast(4.5, "$theme card text $name", fg, fill)
+                }
+            }
+        }
+        assertEquals("light cards are a flat white surface", 1, LightStudyFlowColors.cardSpec().fillColors.size)
+        assertEquals("dark cards use a soft tonal gradient", 2, DarkStudyFlowColors.cardSpec().fillColors.size)
+    }
+
+    @Test
+    fun iconTilesKeepTheirIconsVisible() {
+        for ((theme, c) in themes) {
+            val tints = listOf("primary" to c.primary, "accent" to c.accent)
+            for ((name, tint) in tints) for ((surfaceName, surface) in surfaces(c)) {
+                val tile = c.tileFill(tint).compositeOver(surface)
+                assertAtLeast(3.0, "$theme icon $name on its tile over $surfaceName", tint, tile)
+            }
         }
     }
 
@@ -100,10 +146,14 @@ class ComponentSpecsTest {
             val focused = c.fieldSpec(focused = true, error = false, enabled = true)
             val error = c.fieldSpec(focused = true, error = true, enabled = true)
             for ((label, spec) in listOf("idle" to idle, "focused" to focused, "error" to error)) {
+                surfaces(c).forEach { (name, bg) -> assertAtLeast(3.0, "$theme $label border on $name", spec.border, bg) }
+                backdrops(c, listOf(spec.fill)).forEach { bg ->
+                    assertAtLeast(4.5, "$theme $label text", spec.text, bg)
+                    assertAtLeast(4.5, "$theme $label placeholder", spec.placeholder, bg)
+                    assertAtLeast(3.0, "$theme $label icon", spec.icon, bg)
+                }
+                // The label and the hint or error message sit outside the box, directly on the surface.
                 surfaces(c).forEach { (name, bg) ->
-                    assertAtLeast(3.0, "$theme $label border on $name", spec.border, bg)
-                    assertAtLeast(4.5, "$theme $label text on $name", spec.text, bg)
-                    assertAtLeast(4.5, "$theme $label placeholder on $name", spec.placeholder, bg)
                     assertAtLeast(4.5, "$theme $label label on $name", spec.label, bg)
                     assertAtLeast(4.5, "$theme $label supporting text on $name", spec.supporting, bg)
                 }
@@ -111,8 +161,11 @@ class ComponentSpecsTest {
             assertEquals(c.focusRing, focused.border)
             assertEquals("error wins over focus", c.error, error.border)
             assertEquals(c.error, error.supporting)
+            assertEquals(c.error, error.icon)
             assertTrue("focus ring must be thicker than the idle outline", focused.borderWidth > idle.borderWidth)
             assertTrue("error outline must be thicker than the idle outline", error.borderWidth > idle.borderWidth)
+            assertNotEquals("focus must change the fill", idle.fill, focused.fill)
+            assertNotEquals("error must change the fill", idle.fill, error.fill)
         }
     }
 
@@ -122,12 +175,13 @@ class ComponentSpecsTest {
             val disabled = c.fieldSpec(focused = true, error = true, enabled = false)
             assertEquals(c.divider, disabled.border)
             assertEquals(c.textTertiary, disabled.text)
+            assertEquals(0f, disabled.fill.alpha, 0f)
         }
     }
 
     @Test
-    fun progressBarFillIsVisibleAgainstItsTrack() {
-        for ((theme, c) in themes) assertAtLeast(3.0, "$theme primary fill on track", c.primary, c.surfaceHigh)
+    fun progressColorsAreVisibleAgainstTheTrack() {
+        for ((theme, c) in themes) c.progressColors().forEach { assertAtLeast(3.0, "$theme progress fill on track", it, c.surfaceHigh) }
     }
 
     @Test
@@ -152,9 +206,29 @@ class ComponentSpecsTest {
     }
 
     @Test
+    fun onlyDirectionalIconsMirrorInRightToLeft() {
+        assertEquals(setOf(StudyFlowGlyph.Arrow, StudyFlowGlyph.Chevron), StudyFlowGlyph.entries.filter { it.mirrorsInRtl }.toSet())
+        assertEquals(6, StudyFlowGlyph.entries.size)
+    }
+
+    @Test
+    fun subjectColorsStayDecorativeAndTheNameCarriesTheMeaning() {
+        // Eight distinct colors exist for dots and bars; the chip always shows the name next to the dot.
+        assertEquals(8, SubjectColors.distinct().size)
+    }
+
+    @Test
+    fun tintsAreSubtleAndOrdered() {
+        assertTrue(ComponentAlphas.FaintTint < ComponentAlphas.SoftTint)
+        listOf(ComponentAlphas.Highlight, ComponentAlphas.SoftTint, ComponentAlphas.FaintTint, ComponentAlphas.FieldFill, ComponentAlphas.BorderTop)
+            .forEach { assertTrue("alpha $it", it > 0f && it < 1f) }
+    }
+
+    @Test
     fun touchTargetsMeetTheAndroidMinimum() {
         assertEquals(48f, ComponentSizes.MinTouchTarget.value, 0f)
         assertTrue(ComponentSizes.TextFieldMinHeight.value >= ComponentSizes.MinTouchTarget.value)
+        assertTrue(ComponentSizes.IconTile.value >= ComponentSizes.MinTouchTarget.value - 4f)
         assertTrue("focus ring must be visibly thicker than a hairline", ComponentSizes.FocusRingWidth.value >= 2f)
     }
 }

@@ -11,6 +11,7 @@ import com.studyflow.app.ui.theme.StudyFlowColors
  *
  * They contain no Compose UI, so unit tests can check every variant and state in both themes
  * (contrast, touch size, progress rules) without a device. The composables only draw what these return.
+ * Every number the composables use lives here with a name (a test forbids dp literals elsewhere).
  */
 object ComponentSizes {
     /** Android's recommended minimum touch target. Everything tappable is at least this tall. */
@@ -18,6 +19,33 @@ object ComponentSizes {
     val TextFieldMinHeight: Dp = 56.dp
     val FocusRingWidth: Dp = 2.dp
     val ProgressBarHeight: Dp = 8.dp
+
+    val NoInset: Dp = 0.dp
+    val IconSmall: Dp = 16.dp
+    val IconMedium: Dp = 20.dp
+    val IconTile: Dp = 44.dp
+    val IconTileLarge: Dp = 64.dp
+    val ButtonSpinner: Dp = 18.dp
+    val SpinnerStroke: Dp = 3.dp
+    val LoadingDefault: Dp = 32.dp
+    val ChipDot: Dp = 10.dp
+    val RingSize: Dp = 96.dp
+    val RingStroke: Dp = 8.dp
+    val AccentBarWidth: Dp = 4.dp
+
+    /** Stroke of an icon glyph as a fraction of its size. */
+    const val GlyphStrokeFraction: Float = 0.085f
+}
+
+/** Opacity of tints and highlights. Always applied to an existing token, never to a new color. */
+object ComponentAlphas {
+    /** The light edge along the top of a primary button. */
+    const val Highlight: Float = 0.28f
+    const val SoftTint: Float = 0.14f
+    const val FaintTint: Float = 0.08f
+    const val FieldFill: Float = 0.5f
+    /** The brighter top edge of a dark card's hairline. */
+    const val BorderTop: Float = 0.6f
 }
 
 enum class ButtonVariant {
@@ -27,10 +55,10 @@ enum class ButtonVariant {
     /** A secondary action next to a primary one. Filled with the raised surface color. */
     Secondary,
 
-    /** A quieter action with a visible border. */
+    /** A quieter action with a gradient outline. */
     Outlined,
 
-    /** The lowest emphasis: no container, colored label (for example an action in a section header). */
+    /** The lowest emphasis: no container, colored label (for example a "see all" link). */
     Text,
 }
 
@@ -39,7 +67,10 @@ internal data class ButtonSpec(
     /** One color is a flat fill, two colors are a left-to-right gradient. [Color.Transparent] means no fill. */
     val containerColors: List<Color>,
     val contentColor: Color,
-    val borderColor: Color?,
+    /** Empty = no border, one color = solid, two colors = gradient from start to end. */
+    val borderColors: List<Color>,
+    /** A soft light edge along the top, for depth on the filled primary button. */
+    val highlight: Boolean,
 )
 
 internal fun StudyFlowColors.buttonSpec(variant: ButtonVariant, enabled: Boolean): ButtonSpec {
@@ -49,16 +80,39 @@ internal fun StudyFlowColors.buttonSpec(variant: ButtonVariant, enabled: Boolean
         return ButtonSpec(
             containerColors = listOf(if (filled) surfaceHigh else Color.Transparent),
             contentColor = textTertiary,
-            borderColor = if (variant == ButtonVariant.Outlined) divider else null,
+            borderColors = if (variant == ButtonVariant.Outlined) listOf(divider) else emptyList(),
+            highlight = false,
         )
     }
     return when (variant) {
-        ButtonVariant.Primary -> ButtonSpec(listOf(buttonGradientStart, buttonGradientEnd), onGradientButton, null)
-        ButtonVariant.Secondary -> ButtonSpec(listOf(surfaceHigh), textPrimary, null)
-        ButtonVariant.Outlined -> ButtonSpec(listOf(Color.Transparent), primary, outline)
-        ButtonVariant.Text -> ButtonSpec(listOf(Color.Transparent), primary, null)
+        ButtonVariant.Primary -> ButtonSpec(listOf(buttonGradientStart, buttonGradientEnd), onGradientButton, emptyList(), true)
+        ButtonVariant.Secondary -> ButtonSpec(listOf(surfaceHigh), textPrimary, emptyList(), false)
+        ButtonVariant.Outlined -> ButtonSpec(listOf(Color.Transparent), textPrimary, listOf(primary, accent), false)
+        ButtonVariant.Text -> ButtonSpec(listOf(Color.Transparent), primary, emptyList(), false)
     }
 }
+
+/** The light edge on top of the primary button, fading to nothing. Built from the white label color token. */
+internal fun StudyFlowColors.highlightEdge(): List<Color> =
+    listOf(onGradientButton.copy(alpha = ComponentAlphas.Highlight), Color.Transparent)
+
+@Immutable
+internal data class CardSpec(
+    /** One color = flat, two colors = soft diagonal tonal gradient from the top start corner. */
+    val fillColors: List<Color>,
+    /** Hairline from the top (brighter) to the bottom (fainter). */
+    val borderColors: List<Color>,
+)
+
+internal fun StudyFlowColors.cardSpec(): CardSpec =
+    if (isDark) {
+        CardSpec(listOf(surfaceHigh, surface), listOf(outline.copy(alpha = ComponentAlphas.BorderTop), divider))
+    } else {
+        CardSpec(listOf(surface), listOf(divider, divider))
+    }
+
+/** The soft tinted fill behind an icon tile, using the tile's own color. */
+internal fun StudyFlowColors.tileFill(tint: Color): Color = tint.copy(alpha = ComponentAlphas.SoftTint)
 
 @Immutable
 internal data class ChipSpec(val container: Color, val content: Color, val border: Color)
@@ -66,26 +120,37 @@ internal data class ChipSpec(val container: Color, val content: Color, val borde
 /** A selected chip is never marked by color alone: it also gets a check mark (see SubjectChip). */
 internal fun StudyFlowColors.chipSpec(selected: Boolean, enabled: Boolean): ChipSpec = when {
     !enabled -> ChipSpec(Color.Transparent, textTertiary, divider)
-    selected -> ChipSpec(surfaceHigh, textPrimary, primary)
+    selected -> ChipSpec(primary.copy(alpha = ComponentAlphas.SoftTint), textPrimary, primary)
     else -> ChipSpec(Color.Transparent, textSecondary, outline)
 }
 
 @Immutable
 internal data class FieldSpec(
+    val fill: Color,
     val border: Color,
     val borderWidth: Dp,
     val text: Color,
     val placeholder: Color,
     val label: Color,
     val supporting: Color,
+    /** Color of icons inside the box (leading icon, clear button, warning). */
+    val icon: Color,
 )
 
 internal fun StudyFlowColors.fieldSpec(focused: Boolean, error: Boolean, enabled: Boolean): FieldSpec = when {
-    !enabled -> FieldSpec(divider, 1.dp, textTertiary, textTertiary, textTertiary, textTertiary)
-    error -> FieldSpec(this.error, ComponentSizes.FocusRingWidth, textPrimary, textTertiary, textSecondary, this.error)
-    focused -> FieldSpec(focusRing, ComponentSizes.FocusRingWidth, textPrimary, textTertiary, textSecondary, textSecondary)
-    else -> FieldSpec(outline, 1.dp, textPrimary, textTertiary, textSecondary, textSecondary)
+    !enabled -> FieldSpec(Color.Transparent, divider, StudyFlowFieldWidths.Idle, textTertiary, textTertiary, textTertiary, textTertiary, textTertiary)
+    error -> FieldSpec(this.error.copy(alpha = ComponentAlphas.FaintTint), this.error, ComponentSizes.FocusRingWidth, textPrimary, textTertiary, textSecondary, this.error, this.error)
+    focused -> FieldSpec(primary.copy(alpha = ComponentAlphas.FaintTint), focusRing, ComponentSizes.FocusRingWidth, textPrimary, textTertiary, textSecondary, textSecondary, primary)
+    else -> FieldSpec(surfaceHigh.copy(alpha = ComponentAlphas.FieldFill), outline, StudyFlowFieldWidths.Idle, textPrimary, textTertiary, textSecondary, textSecondary, textSecondary)
 }
+
+private object StudyFlowFieldWidths {
+    /** The idle outline is the design system's hairline, 1 dp. */
+    val Idle: Dp = 1.dp
+}
+
+/** Colors of the progress bar and ring: the same two brand tokens as the gradient outline. */
+internal fun StudyFlowColors.progressColors(): List<Color> = listOf(primary, accent)
 
 /** Progress is clamped to 0..1; a NaN (for example 0 / 0) counts as no progress. */
 fun progressFraction(value: Float): Float = if (value.isNaN()) 0f else value.coerceIn(0f, 1f)
