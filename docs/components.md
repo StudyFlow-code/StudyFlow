@@ -45,7 +45,7 @@ Inspired by a reference image the owner supplied (not copied: its neon glow, lan
 | `StudyFlowProgressCard` | Card with optional icon, title, percentage, bar, detail line | `title`, `progress`, `supportingText`, `accentColor`, `icon`, `onClick` |
 | `StudyFlowLoadingIndicator` | Spinner with optional label | `description`, `label`, `color`, `size` |
 | `StudyFlowEmptyState` | "Nothing here yet" | `title`, `message`, `icon` and `action` slots |
-| `StudyFlowIcon` | One of six line icons | `glyph` (Arrow, Chevron, Plus, Check, Close, Warning), `tint`, `size`, `description` |
+| `StudyFlowIcon` | One of six line icons | `glyph` (Arrow, Chevron, Add, Check, Close, Warning), `tint`, `size`, `description` |
 
 Every one takes `modifier` as its first optional parameter. The decisions behind each variant and state (colors per variant, field states, card surface, progress rules) are plain functions in `ComponentSpecs.kt`, so they are unit-tested in both themes.
 
@@ -70,7 +70,7 @@ Buttons: one Primary per screen (add `trailingContent = { StudyFlowIcon(StudyFlo
 - **Themes:** all colors are read from the active theme, so dark, light and system-follow work with no component code. Disabled controls use `textTertiary` on `surfaceHigh` (disabled controls are exempt from WCAG contrast rules, but stay legible).
 - **Cards:** dark = soft tonal gradient + a hairline that fades from top to bottom, no shadow; light = clean white plus one soft shadow (from `StudyFlowElevation`).
 - **Typography:** the language-aware roles (Manrope for English and French, Vazirmatn for Arabic) are used through `StudyFlowTheme.typography`, so Arabic automatically gets its larger sizes and no letter spacing.
-- **RTL:** the leading icon, the trailing field icon, the section action, the progress fill and text alignment all follow the layout direction. The progress bar fills from the right in Arabic (it is not a time axis; the left-to-right rule is for charts). The progress ring fills clockwise from the top in every language, like a clock. Arrows and chevrons mirror; plus, check, close and warning do not, and digits are not mirrored. Percentages use Western digits 0-9 through plain `Int` conversion, never `String.format` (a test forbids locale formatting in the components).
+- **RTL:** the leading icon, the trailing field icon, the section action, the progress fill and text alignment all follow the layout direction. The progress bar fills from the right in Arabic (it is not a time axis; the left-to-right rule is for charts). The progress ring fills clockwise from the top in every language, like a clock. Arrows and chevrons mirror; add, check, close and warning do not, and digits are not mirrored. Percentages use Western digits 0-9 through plain `Int` conversion, never `String.format` (a test forbids locale formatting in the components).
 
 ## Contrast (checked in both themes by `ComponentSpecsTest`)
 

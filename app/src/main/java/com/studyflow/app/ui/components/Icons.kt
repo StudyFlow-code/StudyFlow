@@ -19,7 +19,7 @@ import com.studyflow.app.ui.theme.StudyFlowTheme
 /**
  * The few icons the components need, drawn in code so the app needs no icon library.
  * [mirrorsInRtl] glyphs show a direction (forward, next) and flip in right-to-left languages;
- * the others (plus, check, close, warning) never flip.
+ * the others (add, check, close, warning) never flip.
  */
 enum class StudyFlowGlyph(val mirrorsInRtl: Boolean) {
     /** Points forward: right in English and French, left in Arabic. */
@@ -27,7 +27,7 @@ enum class StudyFlowGlyph(val mirrorsInRtl: Boolean) {
 
     /** A small forward chevron for rows and cards. */
     Chevron(true),
-    Plus(false),
+    Add(false),
     Check(false),
     Close(false),
     Warning(false),
@@ -63,7 +63,7 @@ fun StudyFlowIcon(
                     line(at(9f, 5f), at(16f, 12f))
                     line(at(9f, 19f), at(16f, 12f))
                 }
-                StudyFlowGlyph.Plus -> {
+                StudyFlowGlyph.Add -> {
                     line(at(12f, 5f), at(12f, 19f))
                     line(at(5f, 12f), at(19f, 12f))
                 }

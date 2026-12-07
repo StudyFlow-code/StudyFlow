@@ -42,7 +42,7 @@ object ComponentAlphas {
     /** The light edge along the top of a primary button. */
     const val Highlight: Float = 0.28f
     const val SoftTint: Float = 0.14f
-    const val FaintTint: Float = 0.08f
+    const val FaintTint: Float = 0.05f
     const val FieldFill: Float = 0.5f
     /** The brighter top edge of a dark card's hairline. */
     const val BorderTop: Float = 0.6f

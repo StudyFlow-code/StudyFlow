@@ -113,8 +113,8 @@ def panel(theme, c, lang):
 
     def field(kind):
         spec = {"idle": (A(c["surfaceHigh"], .5), c["outline"], 1, c["textTertiary"], copy["ph"], c["textSecondary"], copy["hint"], ""),
-                "focus": (A(c["primary"], .08), c["focusRing"], 2, c["textPrimary"], copy["typed"], c["textSecondary"], copy["hint"], "close"),
-                "error": (A(c["error"], .08), c["error"], 2, c["textTertiary"], copy["ph"], c["error"], copy["err"], "warning"),
+                "focus": (A(c["primary"], .05), c["focusRing"], 2, c["textPrimary"], copy["typed"], c["textSecondary"], copy["hint"], "close"),
+                "error": (A(c["error"], .05), c["error"], 2, c["textTertiary"], copy["ph"], c["error"], copy["err"], "warning"),
                 "disabled": ("transparent", c["divider"], 1, c["textTertiary"], copy["ph"], c["textTertiary"], copy["hint"], "")}[kind]
         fill, border, bw, tc, text, msgcol, msg, icon = spec
         icon_color = {"close": c["primary"], "warning": c["error"]}.get(icon, c["textSecondary"])
