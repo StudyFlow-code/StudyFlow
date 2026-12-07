@@ -26,6 +26,10 @@ Manrope for English and French, Vazirmatn for Arabic, each one bundled variable 
 
 The "Flow Step" symbol (a continuous S ending in a separate node), the primary logo with wordmark, and the adaptive launcher icon with a monochrome layer for themed icons. All colors are existing tokens. Concept comparison, construction, safe zone, usage rules and limitations: [docs/brand-identity.md](brand-identity.md).
 
+## Core components (Milestone 5)
+
+Buttons (four variants, loading and disabled), cards, dividers, section headers, text fields, subject chips, progress bar and card, loading indicator and empty state, all built only from the tokens above, content-sized, RTL-safe and 48 dp touch targets. Purpose, parameters, theme and RTL behavior, contrast results and limitations: [docs/components.md](components.md).
+
 ## Chart direction rule
 
 Defined now, implemented when the first chart is built (no chart helper exists yet).
@@ -37,4 +41,4 @@ Defined now, implemented when the first chart is built (no chart helper exists y
 
 ## Not done yet
 
-Components, motion behavior and reduced motion, French and Arabic strings, adaptive layout (including any tablet-specific type scaling).
+Component showcase (Milestone 6), motion behavior and reduced motion, French and Arabic strings, adaptive layout (including any tablet-specific type scaling).

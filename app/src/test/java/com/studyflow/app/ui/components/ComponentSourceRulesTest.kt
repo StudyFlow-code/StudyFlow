@@ -1,0 +1,97 @@
+package com.studyflow.app.ui.components
+
+import java.io.File
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+/**
+ * Source rules for `ui/components`, enforced by reading the files (the same idea as ArchitectureRulesTest).
+ * They keep the library consistent: tokens instead of raw values, start/end instead of left/right,
+ * content-sized layouts, no hidden business logic or text. Gradle runs unit tests with app/ as the working directory.
+ */
+class ComponentSourceRulesTest {
+
+    private val dir = File("src/main/java/com/studyflow/app/ui/components")
+    private val files = dir.listFiles().orEmpty().filter { it.extension == "kt" }.sortedBy { it.name }
+
+    /** Code lines only: comments and KDoc are skipped so documentation can use any word. */
+    private fun codeLines(file: File): List<Pair<Int, String>> {
+        var inBlock = false
+        return file.readLines().withIndex().mapNotNull { (index, raw) ->
+            val line = raw.trim()
+            when {
+                inBlock -> { if (line.contains("*/")) inBlock = false; null }
+                line.startsWith("/*") -> { if (!line.contains("*/")) inBlock = true; null }
+                line.startsWith("//") || line.isEmpty() -> null
+                else -> (index + 1) to line.substringBefore(" // ")
+            }
+        }
+    }
+
+    private fun violations(rule: Regex): List<String> =
+        files.flatMap { f -> codeLines(f).filter { rule.containsMatchIn(it.second) }.map { "${f.name}:${it.first}" } }
+
+    @Test
+    fun theLibraryHasFilesToCheck() {
+        assertTrue(files.size >= 5)
+    }
+
+    @Test
+    fun noRawColorsOrFontSizes() {
+        assertEquals(emptyList<String>(), violations(Regex("""Color\(\s*0x|Color\.(Red|Green|Blue|White|Black|Gray|Yellow)\b|\bfontSize\b|\d\.sp\b""")))
+    }
+
+    @Test
+    fun usesStudyFlowTokensNotMaterialThemeValues() {
+        assertEquals(emptyList<String>(), violations(Regex("""MaterialTheme\.(colorScheme|typography|shapes)""")))
+    }
+
+    @Test
+    fun layoutsUseStartAndEndSoRtlMirrors() {
+        assertEquals(
+            emptyList<String>(),
+            violations(Regex("""\b(left|right|Left|Right)\b|CenterLeft|CenterRight|TopLeft|TopRight""")),
+        )
+    }
+
+    @Test
+    fun noFixedHeightsOrWidthsThatCouldClipText() {
+        assertEquals(emptyList<String>(), violations(Regex("""\.(height|width)\(\s*\d+(\.\d+)?\.dp\s*\)""")))
+    }
+
+    @Test
+    fun noLocaleDependentNumberFormatting() {
+        // String.format and friends would print Arabic-Indic digits on an Arabic phone. Digits stay 0-9.
+        assertEquals(emptyList<String>(), violations(Regex("""String\.format|\.format\(|NumberFormat|DecimalFormat""")))
+    }
+
+    @Test
+    fun componentsAreIndependentOfDataDomainAndTranslatedStrings() {
+        assertEquals(
+            emptyList<String>(),
+            violations(Regex("""import com\.studyflow\.app\.(data|domain|R\b)|stringResource""")),
+        )
+    }
+
+    @Test
+    fun everyPublicComponentIsDocumentedAndTakesAModifier() {
+        val expected = setOf(
+            "StudyFlowButton", "StudyFlowCard", "StudyFlowDivider", "SectionHeader", "StudyFlowTextField",
+            "SubjectChip", "StudyFlowProgressBar", "StudyFlowProgressCard", "StudyFlowLoadingIndicator",
+            "StudyFlowEmptyState",
+        )
+        val found = mutableSetOf<String>()
+        for (file in files) {
+            val text = file.readText()
+            Regex("""(/\*\*(?:(?!\*/).)*\*/\s*)?@Composable\s+fun\s+(\w+)\(([^{]*?)\)\s*\{""", RegexOption.DOT_MATCHES_ALL)
+                .findAll(text).forEach { m ->
+                    val name = m.groupValues[2]
+                    found += name
+                    assertTrue("$name needs a KDoc comment", m.groupValues[1].isNotBlank())
+                    assertTrue("$name needs `modifier: Modifier = Modifier`", m.groupValues[3].contains("modifier: Modifier = Modifier"))
+                }
+        }
+        assertEquals("The component list is agreed per milestone; update it (and the docs) on purpose.", expected, found)
+    }
+}
