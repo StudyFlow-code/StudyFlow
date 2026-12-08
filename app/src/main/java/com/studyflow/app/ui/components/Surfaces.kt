@@ -98,7 +98,8 @@ fun StudyFlowHeroCard(
         borderColors = spec.borderColors,
         elevation = StudyFlowTheme.elevation.raised,
         decoration = {
-            withTransform({ if (layoutDirection == LayoutDirection.Rtl) scale(-1f, 1f, pivot = Offset(size.width / 2f, 0f)) }) {
+            val mirror = layoutDirection == LayoutDirection.Rtl
+            withTransform({ if (mirror) scale(-1f, 1f, pivot = Offset(size.width / 2f, 0f)) }) {
                 drawWaves(spec.waveColor, size.width, size.height)
             }
         },

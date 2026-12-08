@@ -36,7 +36,8 @@ fun StudyFlowBackdrop(
         modifier = modifier
             .background(colors.background)
             .drawBehind {
-                withTransform({ if (layoutDirection == LayoutDirection.Rtl) scale(-1f, 1f, pivot = Offset(size.width / 2f, 0f)) }) {
+                val mirror = layoutDirection == LayoutDirection.Rtl
+                withTransform({ if (mirror) scale(-1f, 1f, pivot = Offset(size.width / 2f, 0f)) }) {
                     drawRect(
                         brush = Brush.radialGradient(
                             colors = listOf(spec.glowTop, Color.Transparent),
