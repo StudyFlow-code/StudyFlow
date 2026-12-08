@@ -4,7 +4,7 @@ Every third-party library, tool, font, icon, animation or other asset used by St
 must be listed here with its license **before** it is merged. Only free resources with a
 verified, compatible license are allowed. Prefer permissive licenses (Apache-2.0, MIT, BSD, OFL).
 
-_Last updated: Phase 1, Milestone 5 (core components; no new third-party material)._
+_Last updated: Phase 1, Milestone 5 second design pass (Lucide icon paths added)._
 
 ## Libraries shipped inside the app
 
@@ -42,6 +42,7 @@ License texts: `app/src/main/assets/licenses/OFL-Manrope.txt` and `OFL-Vazirmatn
 | Android Lint | bundled with AGP | Apache-2.0 | Static analysis |
 | fontTools (Python, installed by CI only) | 4.67.0 | MIT | `.github/scripts/verify_fonts.py` checks font glyph coverage and that fonts are present unchanged in the APKs; `tools/brand/generate_brand_assets.py --check` confirms the logo files are up to date |
 | Playwright for Python (developer machine only, never in CI or the app) | not pinned | Apache-2.0 | `tools/brand/render_preview.py` and `tools/components/render_component_preview.py` draw the preview sheets |
+| lucide-static (npm, developer machine only, never in CI or the app) | 1.89.0 | ISC | Source of the vendored SVGs in `third_party/lucide/`; copied once, not installed by any build |
 
 ## Test-only libraries (not shipped inside the app)
 
@@ -62,7 +63,11 @@ are open-source actions (MIT or Apache-2.0) used only inside the CI workflow.
 
 The wordmark "StudyFlow" in the logo files is the Manrope Bold glyph outlines of the bundled, unmodified `manrope_variable.ttf` (SIL OFL 1.1, listed above; no Reserved Font Name). The OFL allows embedding the font's outlines in artwork; the license text already ships in `assets/licenses/`. Nothing else in the logo comes from a font.
 
-No icons, illustrations, animations or 3D assets from third parties are integrated yet.
+**Lucide icons** (Phase 1, Milestone 5): 16 line icons (arrow, chevron, add, check, close, warning, progress, focus, plan, achieve, book, bell, timer, trending, document, trophy) taken from Lucide 1.89.0, https://lucide.dev, https://github.com/lucide-icons/lucide. License: ISC, Copyright (c) 2026 Lucide Icons and Contributors; the icons Lucide marks as derived from Feather are also under the MIT license, Copyright (c) 2013-present Cole Bemis. Both notices are in `third_party/lucide/LICENSE`, and the same text ships inside the app as `assets/licenses/Lucide-ISC-MIT.txt`. Only the SVG path data of these 16 icons is used (the original SVGs are kept unchanged in `third_party/lucide/icons/`); `tools/icons/generate_lucide_icons.py` turns them into `GlyphPaths.kt` (about 3 KB), and CI checks that the file is up to date. No icon library is a dependency of the app.
+
+The empty-state illustration, the atmosphere (glows and wave lines), the progress visuals and the loading dots are original drawings in Compose code made for this project and carry no third-party license.
+
+Resources that were considered and not used (with their licenses and sizes) are listed in `docs/visual-resources.md`. No other icons, illustrations, animations or 3D assets from third parties are integrated.
 
 ## Notes
 

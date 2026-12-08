@@ -89,6 +89,7 @@ class ComponentSourceRulesTest {
             "StudyFlowButton", "StudyFlowCard", "StudyFlowIconTile", "StudyFlowDivider", "SectionHeader",
             "StudyFlowTextField", "SubjectChip", "StudyFlowProgressBar", "StudyFlowProgressRing",
             "StudyFlowProgressCard", "StudyFlowLoadingIndicator", "StudyFlowEmptyState", "StudyFlowIcon",
+            "StudyFlowHeroCard", "StudyFlowBackdrop", "StudyFlowEmptyIllustration",
         )
         val found = mutableSetOf<String>()
         for (file in files) {
@@ -102,5 +103,26 @@ class ComponentSourceRulesTest {
                 }
         }
         assertEquals("The component list is agreed per milestone; update it (and the docs) on purpose.", expected, found)
+    }
+
+    @Test
+    fun loopingMotionAlwaysChecksTheReducedMotionSetting() {
+        val looping = files.filter { it.readText().contains("rememberInfiniteTransition") }
+        assertTrue("expected the loading dots to be the one looping animation", looping.isNotEmpty())
+        looping.forEach { assertTrue("${it.name} loops but ignores reduced motion", it.readText().contains("rememberReducedMotion()")) }
+    }
+
+    @Test
+    fun noSystemSpinnerAndNoWebViewInTheLibrary() {
+        assertEquals(emptyList<String>(), violations(Regex("""CircularProgressIndicator|LinearProgressIndicator|WebView|AndroidView""")))
+    }
+
+    @Test
+    fun iconsAreDrawnFromGeneratedPathDataOnly() {
+        // GlyphPaths.kt is generated from the vendored Lucide SVGs; nothing else may hold path strings.
+        val others = files.filter { it.name != "GlyphPaths.kt" }
+        others.forEach { f ->
+            assertTrue("${f.name} must not embed SVG path data", !Regex(""""M-?\d+[ ,.]""").containsMatchIn(f.readText()))
+        }
     }
 }

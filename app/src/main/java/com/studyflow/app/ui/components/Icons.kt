@@ -6,9 +6,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.scale
+import androidx.compose.ui.graphics.vector.PathParser
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -17,9 +20,12 @@ import androidx.compose.ui.unit.LayoutDirection
 import com.studyflow.app.ui.theme.StudyFlowTheme
 
 /**
- * The few icons the components need, drawn in code so the app needs no icon library.
- * [mirrorsInRtl] glyphs show a direction (forward, next) and flip in right-to-left languages;
- * the others (add, check, close, warning) never flip.
+ * The icons the components need. They are the open-source Lucide line icons (ISC license, see
+ * `third_party/lucide`), stored as plain path data in `GlyphPaths.kt` and drawn with Compose's own path
+ * parser, so the app needs no icon library.
+ *
+ * [mirrorsInRtl] glyphs show a direction (forward, next) and flip in right-to-left languages. The others never
+ * flip, including [Trending]: a rising line is a time axis, and time runs left to right in every language.
  */
 enum class StudyFlowGlyph(val mirrorsInRtl: Boolean) {
     /** Points forward: right in English and French, left in Arabic. */
@@ -31,6 +37,37 @@ enum class StudyFlowGlyph(val mirrorsInRtl: Boolean) {
     Check(false),
     Close(false),
     Warning(false),
+
+    /** Rising bars: progress and statistics. */
+    Progress(false),
+
+    /** A target: focus and goals. */
+    Focus(false),
+
+    /** A calendar: plans and schedules. */
+    Plan(false),
+
+    /** A bolt: achievements and energy. */
+    Achieve(false),
+
+    /** An open book: subjects and revision. */
+    Book(false),
+    Bell(false),
+    Timer(false),
+
+    /** A rising line: improvement over time. */
+    Trending(false),
+
+    /** A page of text: notes and tasks. */
+    Document(false),
+    Trophy(false),
+}
+
+/** Parsed once, on first use. Paths live on the 24-unit grid. */
+private val parsedGlyphs: Map<StudyFlowGlyph, List<Path>> by lazy {
+    StudyFlowGlyph.entries.associateWith { glyph ->
+        GlyphPaths.byName.getValue(glyph.name).map { PathParser().parsePathString(it).toPath() }
+    }
 }
 
 /**
@@ -49,37 +86,11 @@ fun StudyFlowIcon(
     val semanticsModifier = if (description != null) Modifier.semantics { contentDescription = description } else Modifier
     Canvas(modifier = modifier.size(size).then(semanticsModifier)) {
         val unit = this.size.minDimension / GRID
-        val width = this.size.minDimension * ComponentSizes.GlyphStrokeFraction
-        fun at(x: Float, y: Float) = Offset(x * unit, y * unit)
-        fun line(from: Offset, to: Offset) = drawLine(tint, from, to, width, StrokeCap.Round)
-        scale(scaleX = if (mirror) -1f else 1f, scaleY = 1f) {
-            when (glyph) {
-                StudyFlowGlyph.Arrow -> {
-                    line(at(4f, 12f), at(19f, 12f))
-                    line(at(13f, 6f), at(19f, 12f))
-                    line(at(13f, 18f), at(19f, 12f))
-                }
-                StudyFlowGlyph.Chevron -> {
-                    line(at(9f, 5f), at(16f, 12f))
-                    line(at(9f, 19f), at(16f, 12f))
-                }
-                StudyFlowGlyph.Add -> {
-                    line(at(12f, 5f), at(12f, 19f))
-                    line(at(5f, 12f), at(19f, 12f))
-                }
-                StudyFlowGlyph.Check -> {
-                    line(at(4f, 12.5f), at(9.5f, 18f))
-                    line(at(9.5f, 18f), at(20f, 6.5f))
-                }
-                StudyFlowGlyph.Close -> {
-                    line(at(6f, 6f), at(18f, 18f))
-                    line(at(18f, 6f), at(6f, 18f))
-                }
-                StudyFlowGlyph.Warning -> {
-                    drawCircle(tint, radius = 9f * unit, center = at(12f, 12f), style = Stroke(width))
-                    line(at(12f, 7.5f), at(12f, 13f))
-                    line(at(12f, 16.4f), at(12f, 16.6f))
-                }
+        val centerX = this.size.width / 2f
+        scale(scaleX = if (mirror) -1f else 1f, scaleY = 1f, pivot = Offset(centerX, 0f)) {
+            scale(scaleX = unit, scaleY = unit, pivot = Offset.Zero) {
+                val style = Stroke(width = GRID * ComponentSizes.GlyphStrokeFraction, cap = StrokeCap.Round, join = StrokeJoin.Round)
+                parsedGlyphs.getValue(glyph).forEach { path -> drawPath(path, tint, style = style) }
             }
         }
     }

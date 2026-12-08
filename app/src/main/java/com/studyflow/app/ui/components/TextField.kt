@@ -22,6 +22,13 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -69,7 +76,7 @@ fun StudyFlowTextField(
     val colors = StudyFlowTheme.colors
     val spacing = StudyFlowTheme.spacing
     val typography = StudyFlowTheme.typography
-    val shape = StudyFlowTheme.shapes.control
+    val shape = ComponentShapes.Field
     val interactionSource = remember { MutableInteractionSource() }
     val focused by interactionSource.collectIsFocusedAsState()
     val spec = colors.fieldSpec(focused = focused, error = errorText != null, enabled = enabled)
@@ -97,6 +104,7 @@ fun StudyFlowTextField(
                     modifier = Modifier
                         .fillMaxWidth()
                         .defaultMinSize(minHeight = ComponentSizes.TextFieldMinHeight)
+                        .drawBehind { drawFieldHalo(spec.halo) }
                         .clip(shape)
                         .background(spec.fill)
                         .border(spec.borderWidth, spec.border, shape)
@@ -129,5 +137,19 @@ fun StudyFlowTextField(
                 }
             }
         },
+    )
+}
+
+/** A soft ring just outside the field's outline. Does nothing for a transparent color. */
+private fun DrawScope.drawFieldHalo(color: Color) {
+    if (color == Color.Transparent) return
+    val halo = ComponentSizes.FieldHalo.toPx()
+    val corner = ComponentSizes.FieldCorner.toPx()
+    drawRoundRect(
+        color = color,
+        topLeft = Offset(-halo / 2f, -halo / 2f),
+        size = Size(size.width + halo, size.height + halo),
+        cornerRadius = CornerRadius(corner + halo / 2f),
+        style = Stroke(width = halo),
     )
 }

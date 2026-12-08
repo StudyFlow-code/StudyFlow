@@ -119,8 +119,9 @@ class ComponentSpecsTest {
         for ((theme, c) in themes) {
             val tints = listOf("primary" to c.primary, "accent" to c.accent)
             for ((name, tint) in tints) for ((surfaceName, surface) in surfaces(c)) {
-                val tile = c.tileFill(tint).compositeOver(surface)
-                assertAtLeast(3.0, "$theme icon $name on its tile over $surfaceName", tint, tile)
+                c.tileSpec(tint).fillColors.forEach { fill ->
+                    assertAtLeast(3.0, "$theme icon $name on its tile over $surfaceName", tint, fill.compositeOver(surface))
+                }
             }
         }
     }
@@ -208,7 +209,107 @@ class ComponentSpecsTest {
     @Test
     fun onlyDirectionalIconsMirrorInRightToLeft() {
         assertEquals(setOf(StudyFlowGlyph.Arrow, StudyFlowGlyph.Chevron), StudyFlowGlyph.entries.filter { it.mirrorsInRtl }.toSet())
-        assertEquals(6, StudyFlowGlyph.entries.size)
+        assertEquals("Trending is a time axis and never flips", false, StudyFlowGlyph.Trending.mirrorsInRtl)
+    }
+
+    @Test
+    fun everyGlyphHasValidPathData() {
+        assertEquals("every glyph needs generated path data and no extra data may exist",
+            StudyFlowGlyph.entries.map { it.name }.toSet(), GlyphPaths.byName.keys)
+        for (glyph in StudyFlowGlyph.entries) {
+            val strokes = GlyphPaths.byName.getValue(glyph.name)
+            assertTrue("${glyph.name} has no strokes", strokes.isNotEmpty())
+            strokes.forEach { d ->
+                val nodes = androidx.compose.ui.graphics.vector.PathParser().parsePathString(d).toNodes()
+                assertTrue("${glyph.name}: $d does not parse", nodes.isNotEmpty())
+                assertTrue("${glyph.name}: a stroke must start with a move", nodes.first() is androidx.compose.ui.graphics.vector.PathNode.MoveTo ||
+                    nodes.first() is androidx.compose.ui.graphics.vector.PathNode.RelativeMoveTo)
+            }
+        }
+    }
+
+    @Test
+    fun heroCardKeepsItsTextReadableOnTheFillAndUnderTheWaves() {
+        for ((theme, c) in themes) {
+            val spec = c.heroSpec()
+            assertEquals(2, spec.fillColors.size)
+            assertTrue("hero fills are solid so the check is exact", spec.fillColors.all { it.alpha >= 1f })
+            for (fill in spec.fillColors) {
+                val underWave = spec.waveColor.compositeOver(fill)
+                for (bg in listOf(fill, underWave)) {
+                    assertAtLeast(4.5, "$theme hero textPrimary", c.textPrimary, bg)
+                    assertAtLeast(4.5, "$theme hero textSecondary", c.textSecondary, bg)
+                }
+            }
+            assertNotEquals("the featured card must look different from a normal card", c.cardSpec().fillColors.first(), spec.fillColors.first())
+        }
+    }
+
+    @Test
+    fun cardSheenKeepsAllTextReadable() {
+        val c = DarkStudyFlowColors
+        val spec = c.cardSpec()
+        for (fill in spec.fillColors) {
+            val lit = spec.sheen.compositeOver(fill)
+            listOf("textPrimary" to c.textPrimary, "textSecondary" to c.textSecondary, "textTertiary" to c.textTertiary)
+                .forEach { (name, fg) -> assertAtLeast(4.5, "dark card $name under the sheen", fg, lit) }
+        }
+        assertEquals("light cards have no sheen", Color.Transparent, LightStudyFlowColors.cardSpec().sheen)
+    }
+
+    @Test
+    fun backdropGlowsNeverMakeTextHardToRead() {
+        for ((theme, c) in themes) {
+            val spec = c.backdropSpec()
+            for ((name, glow) in listOf("top" to spec.glowTop, "bottom" to spec.glowBottom)) {
+                val lit = glow.compositeOver(c.background)
+                listOf("textPrimary" to c.textPrimary, "textSecondary" to c.textSecondary, "textTertiary" to c.textTertiary)
+                    .forEach { (text, fg) -> assertAtLeast(4.5, "$theme $text under the $name glow", fg, lit) }
+                // The hairline waves can cross a glow; primary and secondary text must survive that too.
+                val underWave = spec.waveColor.compositeOver(lit)
+                listOf("textPrimary" to c.textPrimary, "textSecondary" to c.textSecondary)
+                    .forEach { (text, fg) -> assertAtLeast(4.5, "$theme $text under the $name glow and a wave", fg, underWave) }
+            }
+            assertTrue("the glow is stronger at the top", spec.glowTop.alpha > spec.glowBottom.alpha)
+        }
+    }
+
+    @Test
+    fun fieldHaloAppearsOnlyWhenFocusedOrInvalid() {
+        for ((theme, c) in themes) {
+            assertEquals("$theme idle", Color.Transparent, c.fieldSpec(focused = false, error = false, enabled = true).halo)
+            assertEquals("$theme disabled", Color.Transparent, c.fieldSpec(focused = true, error = false, enabled = false).halo)
+            val focus = c.fieldSpec(focused = true, error = false, enabled = true).halo
+            val error = c.fieldSpec(focused = false, error = true, enabled = true).halo
+            assertEquals(ComponentAlphas.Halo, focus.alpha, 0.01f)
+            assertEquals(ComponentAlphas.Halo, error.alpha, 0.01f)
+            assertNotEquals("focus and error halos differ", focus, error)
+        }
+    }
+
+    @Test
+    fun theShapeFamilyIsVariedOnPurpose() {
+        // Chips and bars are pills; buttons, fields and tiles are rounded rectangles of different radii; cards are larger.
+        assertTrue(ComponentSizes.ButtonCorner.value > ComponentSizes.FieldCorner.value - 1f)
+        assertTrue(ComponentSizes.TileCornerLarge.value > ComponentSizes.TileCorner.value)
+        assertTrue("a button must not become a pill", ComponentSizes.ButtonCorner.value * 2f < ComponentSizes.MinTouchTarget.value)
+    }
+
+    @Test
+    fun loadingMotionIsGentleAndHasAStillFallback() {
+        assertTrue(ComponentMotion.DotRestingAlpha in 0.1f..0.6f)
+        assertTrue("the still dots must stay visible", 1f - 2 * ComponentMotion.DotStaticStep >= 0.25f)
+        assertTrue(ComponentMotion.DotPulseMillis in 300..900)
+        assertTrue(ComponentSizes.LoadingDotSmall.value < ComponentSizes.LoadingDot.value)
+    }
+
+    @Test
+    fun primaryButtonLightComesFromTheGradientToken() {
+        for ((_, c) in themes) {
+            val glow = c.buttonGlow()
+            assertEquals(ComponentAlphas.Glow, glow.alpha, 0.01f)
+            assertEquals(c.buttonGradientStart.copy(alpha = 1f), glow.copy(alpha = 1f))
+        }
     }
 
     @Test
@@ -220,8 +321,15 @@ class ComponentSpecsTest {
     @Test
     fun tintsAreSubtleAndOrdered() {
         assertTrue(ComponentAlphas.FaintTint < ComponentAlphas.SoftTint)
-        listOf(ComponentAlphas.Highlight, ComponentAlphas.SoftTint, ComponentAlphas.FaintTint, ComponentAlphas.FieldFill, ComponentAlphas.BorderTop)
-            .forEach { assertTrue("alpha $it", it > 0f && it < 1f) }
+        listOf(
+            ComponentAlphas.Highlight, ComponentAlphas.SoftTint, ComponentAlphas.FaintTint, ComponentAlphas.FieldFill,
+            ComponentAlphas.BorderTop, ComponentAlphas.TileTop, ComponentAlphas.TileBottom, ComponentAlphas.TileBorder,
+            ComponentAlphas.Sheen, ComponentAlphas.HeroTintDark, ComponentAlphas.HeroTintLight, ComponentAlphas.HeroWave,
+            ComponentAlphas.BackdropWave, ComponentAlphas.BackdropTopDark, ComponentAlphas.BackdropBottomDark,
+            ComponentAlphas.BackdropTopLight, ComponentAlphas.BackdropBottomLight, ComponentAlphas.Halo, ComponentAlphas.Glow,
+            ComponentAlphas.ProgressHead, ComponentAlphas.RingHalo,
+        ).forEach { assertTrue("alpha $it", it > 0f && it < 1f) }
+        assertTrue("tiles fade from top to bottom", ComponentAlphas.TileTop > ComponentAlphas.TileBottom)
     }
 
     @Test

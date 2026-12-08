@@ -16,10 +16,13 @@ import androidx.compose.ui.text.style.TextAlign
 import com.studyflow.app.ui.theme.StudyFlowTheme
 
 /**
- * What a list or screen shows when it has nothing yet, designed as one calm group: an optional large icon tile
- * (put a [StudyFlowIcon] in the [icon] slot), a title, one sentence that says what to do next, and an optional
- * call to action (a primary button, usually). Everything is centered and grows with its text, so long French or
- * Arabic copy wraps instead of clipping.
+ * What a list or screen shows when it has nothing yet, designed as one calm group: an optional picture, a title,
+ * one sentence that says what to do next, and an optional call to action (a primary button, usually).
+ *
+ * The picture is either an [illustration] (use [StudyFlowEmptyIllustration] for the main empty screens) or a
+ * smaller [icon] in a large tile (put a [StudyFlowIcon] in the slot) for lists and panels. If both are given the
+ * illustration wins. Everything is centered and grows with its text, so long French or Arabic copy wraps
+ * instead of clipping.
  */
 @Composable
 fun StudyFlowEmptyState(
@@ -27,6 +30,7 @@ fun StudyFlowEmptyState(
     message: String,
     modifier: Modifier = Modifier,
     icon: (@Composable () -> Unit)? = null,
+    illustration: (@Composable () -> Unit)? = null,
     action: (@Composable () -> Unit)? = null,
 ) {
     val spacing = StudyFlowTheme.spacing
@@ -39,7 +43,10 @@ fun StudyFlowEmptyState(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(spacing.sm),
     ) {
-        if (icon != null) {
+        if (illustration != null) {
+            illustration()
+            Spacer(Modifier.height(spacing.xs))
+        } else if (icon != null) {
             StudyFlowIconTile(large = true) { icon() }
             Spacer(Modifier.height(spacing.xs))
         }

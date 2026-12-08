@@ -1,7 +1,9 @@
 package com.studyflow.app.ui.components
 
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Immutable
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.studyflow.app.ui.theme.StudyFlowColors
@@ -18,23 +20,62 @@ object ComponentSizes {
     val MinTouchTarget: Dp = 48.dp
     val TextFieldMinHeight: Dp = 56.dp
     val FocusRingWidth: Dp = 2.dp
-    val ProgressBarHeight: Dp = 8.dp
+    val ProgressBarHeight: Dp = 10.dp
 
     val NoInset: Dp = 0.dp
     val IconSmall: Dp = 16.dp
     val IconMedium: Dp = 20.dp
     val IconTile: Dp = 44.dp
     val IconTileLarge: Dp = 64.dp
-    val ButtonSpinner: Dp = 18.dp
-    val SpinnerStroke: Dp = 3.dp
-    val LoadingDefault: Dp = 32.dp
     val ChipDot: Dp = 10.dp
-    val RingSize: Dp = 96.dp
-    val RingStroke: Dp = 8.dp
+    val RingSize: Dp = 104.dp
+    val RingStroke: Dp = 10.dp
     val AccentBarWidth: Dp = 4.dp
 
-    /** Stroke of an icon glyph as a fraction of its size. */
-    const val GlyphStrokeFraction: Float = 0.085f
+    /** Corner radii of the shapes that are not pills: buttons and fields, icon tiles. Pills are for chips and bars. */
+    val ButtonCorner: Dp = 16.dp
+    val FieldCorner: Dp = 14.dp
+    val TileCorner: Dp = 14.dp
+    val TileCornerLarge: Dp = 22.dp
+
+    /** The soft ring around a focused or invalid field, outside its outline. */
+    val FieldHalo: Dp = 3.dp
+
+    /** Loading dots. */
+    val LoadingDot: Dp = 8.dp
+    val LoadingDotSmall: Dp = 6.dp
+    val LoadingDotGap: Dp = 6.dp
+
+    /** The empty-state illustration is drawn on a square of this size. */
+    val IllustrationSize: Dp = 148.dp
+
+    /** The decorative wave lines. */
+    val WaveStroke: Dp = 1.5.dp
+
+    /** How far the soft light under a primary button reaches beyond it, and how far it is pushed down. */
+    val ButtonGlowBleed: Dp = 12.dp
+    val ButtonGlowDrop: Dp = 6.dp
+
+    /** Stroke of an icon glyph as a fraction of its size (1.8 on the 24-unit grid the icons are drawn on). */
+    const val GlyphStrokeFraction: Float = 0.075f
+}
+
+/** Timing of the one looping animation (the loading dots). Everything else in the components is still. */
+object ComponentMotion {
+    const val DotPulseMillis: Int = 560
+    const val DotStaggerMillis: Int = 160
+    const val DotRestingAlpha: Float = 0.3f
+
+    /** With "remove animations" on, the dots stay still and fade from the first to the last by this step. */
+    const val DotStaticStep: Float = 0.35f
+}
+
+/** Corner shapes built from [ComponentSizes], so the shape family lives in one place. */
+internal object ComponentShapes {
+    val Button = RoundedCornerShape(ComponentSizes.ButtonCorner)
+    val Field = RoundedCornerShape(ComponentSizes.FieldCorner)
+    val Tile = RoundedCornerShape(ComponentSizes.TileCorner)
+    val TileLarge = RoundedCornerShape(ComponentSizes.TileCornerLarge)
 }
 
 /** Opacity of tints and highlights. Always applied to an existing token, never to a new color. */
@@ -46,6 +87,38 @@ object ComponentAlphas {
     const val FieldFill: Float = 0.5f
     /** The brighter top edge of a dark card's hairline. */
     const val BorderTop: Float = 0.6f
+
+    /** Icon tile: tint at the top fading to a fainter tint at the bottom, and its outline. */
+    const val TileTop: Float = 0.18f
+    const val TileBottom: Float = 0.06f
+    const val TileBorder: Float = 0.35f
+
+    /** The soft light in the top corner of a dark card. */
+    const val Sheen: Float = 0.06f
+
+    /** How much brand color the featured card mixes into its surface. */
+    const val HeroTintDark: Float = 0.38f
+    const val HeroTintLight: Float = 0.14f
+
+    /** Decorative wave lines on the featured card and (fainter) on the backdrop. */
+    const val HeroWave: Float = 0.10f
+    const val BackdropWave: Float = 0.07f
+
+    /** The two soft glows of the backdrop, strongest near the top. Tuned so hint text still reads on them. */
+    const val BackdropTopDark: Float = 0.22f
+    const val BackdropBottomDark: Float = 0.14f
+    const val BackdropTopLight: Float = 0.11f
+    const val BackdropBottomLight: Float = 0.08f
+
+    /** The ring around a focused or invalid field. */
+    const val Halo: Float = 0.22f
+
+    /** The soft light under a primary button. */
+    const val Glow: Float = 0.30f
+
+    /** The small bright dot at the leading edge of a progress fill, and the faint halo around the ring's arc. */
+    const val ProgressHead: Float = 0.75f
+    const val RingHalo: Float = 0.18f
 }
 
 enum class ButtonVariant {
@@ -102,17 +175,67 @@ internal data class CardSpec(
     val fillColors: List<Color>,
     /** Hairline from the top (brighter) to the bottom (fainter). */
     val borderColors: List<Color>,
+    /** A faint light in the top start corner (dark theme only). [Color.Transparent] means none. */
+    val sheen: Color,
 )
 
 internal fun StudyFlowColors.cardSpec(): CardSpec =
     if (isDark) {
-        CardSpec(listOf(surfaceHigh, surface), listOf(outline.copy(alpha = ComponentAlphas.BorderTop), divider))
+        CardSpec(
+            fillColors = listOf(surfaceHigh, surface),
+            borderColors = listOf(outline.copy(alpha = ComponentAlphas.BorderTop), divider),
+            sheen = primary.copy(alpha = ComponentAlphas.Sheen),
+        )
     } else {
-        CardSpec(listOf(surface), listOf(divider, divider))
+        CardSpec(listOf(surface), listOf(divider, divider), Color.Transparent)
     }
 
-/** The soft tinted fill behind an icon tile, using the tile's own color. */
-internal fun StudyFlowColors.tileFill(tint: Color): Color = tint.copy(alpha = ComponentAlphas.SoftTint)
+@Immutable
+internal data class HeroSpec(
+    /** Diagonal fill from the top end corner (brand tinted) to the bottom start corner (plain surface). */
+    val fillColors: List<Color>,
+    val waveColor: Color,
+    val borderColors: List<Color>,
+)
+
+/** The featured card: the surface with some brand color mixed in, so one card per screen can stand out. */
+internal fun StudyFlowColors.heroSpec(): HeroSpec {
+    val base = if (isDark) surfaceHigh else surface
+    val tint = if (isDark) buttonGradientStart else brandGradientStart
+    val amount = if (isDark) ComponentAlphas.HeroTintDark else ComponentAlphas.HeroTintLight
+    return HeroSpec(
+        fillColors = listOf(tint.copy(alpha = amount).compositeOver(base), surface),
+        waveColor = primary.copy(alpha = ComponentAlphas.HeroWave),
+        borderColors = cardSpec().borderColors,
+    )
+}
+
+@Immutable
+internal data class BackdropSpec(val glowTop: Color, val glowBottom: Color, val waveColor: Color)
+
+/** The atmosphere behind a screen: two soft brand glows and faint wave lines, over the background color. */
+internal fun StudyFlowColors.backdropSpec(): BackdropSpec = BackdropSpec(
+    glowTop = brandGradientStart.copy(alpha = if (isDark) ComponentAlphas.BackdropTopDark else ComponentAlphas.BackdropTopLight),
+    glowBottom = brandGradientEnd.copy(alpha = if (isDark) ComponentAlphas.BackdropBottomDark else ComponentAlphas.BackdropBottomLight),
+    waveColor = primary.copy(alpha = ComponentAlphas.BackdropWave),
+)
+
+@Immutable
+internal data class TileSpec(
+    /** Top to bottom. */
+    val fillColors: List<Color>,
+    /** Top to bottom. */
+    val borderColors: List<Color>,
+)
+
+/** The soft tinted gradient and outline behind an icon, using the tile's own color. */
+internal fun StudyFlowColors.tileSpec(tint: Color): TileSpec = TileSpec(
+    fillColors = listOf(tint.copy(alpha = ComponentAlphas.TileTop), tint.copy(alpha = ComponentAlphas.TileBottom)),
+    borderColors = listOf(tint.copy(alpha = ComponentAlphas.TileBorder), tint.copy(alpha = ComponentAlphas.TileBottom)),
+)
+
+/** The soft light under a primary button, built from the gradient's start token. */
+internal fun StudyFlowColors.buttonGlow(): Color = buttonGradientStart.copy(alpha = ComponentAlphas.Glow)
 
 @Immutable
 internal data class ChipSpec(val container: Color, val content: Color, val border: Color)
@@ -135,13 +258,15 @@ internal data class FieldSpec(
     val supporting: Color,
     /** Color of icons inside the box (leading icon, clear button, warning). */
     val icon: Color,
+    /** A soft ring just outside the outline while focused or invalid. [Color.Transparent] means none. */
+    val halo: Color,
 )
 
 internal fun StudyFlowColors.fieldSpec(focused: Boolean, error: Boolean, enabled: Boolean): FieldSpec = when {
-    !enabled -> FieldSpec(Color.Transparent, divider, StudyFlowFieldWidths.Idle, textTertiary, textTertiary, textTertiary, textTertiary, textTertiary)
-    error -> FieldSpec(this.error.copy(alpha = ComponentAlphas.FaintTint), this.error, ComponentSizes.FocusRingWidth, textPrimary, textTertiary, textSecondary, this.error, this.error)
-    focused -> FieldSpec(primary.copy(alpha = ComponentAlphas.FaintTint), focusRing, ComponentSizes.FocusRingWidth, textPrimary, textTertiary, textSecondary, textSecondary, primary)
-    else -> FieldSpec(surfaceHigh.copy(alpha = ComponentAlphas.FieldFill), outline, StudyFlowFieldWidths.Idle, textPrimary, textTertiary, textSecondary, textSecondary, textSecondary)
+    !enabled -> FieldSpec(Color.Transparent, divider, StudyFlowFieldWidths.Idle, textTertiary, textTertiary, textTertiary, textTertiary, textTertiary, Color.Transparent)
+    error -> FieldSpec(this.error.copy(alpha = ComponentAlphas.FaintTint), this.error, ComponentSizes.FocusRingWidth, textPrimary, textTertiary, textSecondary, this.error, this.error, this.error.copy(alpha = ComponentAlphas.Halo))
+    focused -> FieldSpec(primary.copy(alpha = ComponentAlphas.FaintTint), focusRing, ComponentSizes.FocusRingWidth, textPrimary, textTertiary, textSecondary, textSecondary, primary, focusRing.copy(alpha = ComponentAlphas.Halo))
+    else -> FieldSpec(surfaceHigh.copy(alpha = ComponentAlphas.FieldFill), outline, StudyFlowFieldWidths.Idle, textPrimary, textTertiary, textSecondary, textSecondary, textSecondary, Color.Transparent)
 }
 
 private object StudyFlowFieldWidths {

@@ -11,8 +11,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -20,8 +18,14 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
@@ -29,14 +33,14 @@ import androidx.compose.ui.text.style.TextAlign
 import com.studyflow.app.ui.theme.StudyFlowTheme
 
 /**
- * The StudyFlow button: a pill with one component and four [ButtonVariant]s.
+ * The StudyFlow button: a rounded rectangle (chips and progress bars are the pills) with four [ButtonVariant]s.
  *
- * - Primary is the brand gradient with a white label and a soft light edge on top. Outlined has a gradient
+ * - Primary is the brand gradient with a white label, a soft light edge on top and a faint light beneath it. Outlined has a gradient
  *   outline. Secondary is a raised surface. Text is a label only.
  * - It grows with its [text] (wrapping to several lines for long French or Arabic words) and is never
  *   shorter than the 48 dp touch target. Use `Modifier.fillMaxWidth()` for a full-width button.
  * - [leadingContent] and [trailingContent] take icons (see [StudyFlowIcon]); the trailing arrow mirrors in Arabic.
- * - While [loading] it keeps its width, shows a small spinner and ignores taps; pass [loadingDescription]
+ * - While [loading] it keeps its width, shows three small pulsing dots and ignores taps; pass [loadingDescription]
  *   (already translated) so screen readers announce the state.
  * - When [enabled] is false it looks flat and inactive and TalkBack reads it as disabled.
  * - A visible focus ring appears for keyboard and switch-access focus.
@@ -57,11 +61,12 @@ fun StudyFlowButton(
 ) {
     val colors = StudyFlowTheme.colors
     val spacing = StudyFlowTheme.spacing
-    val shape = StudyFlowTheme.shapes.pill
+    val shape = ComponentShapes.Button
     val interactionSource = remember { MutableInteractionSource() }
     val focused by interactionSource.collectIsFocusedAsState()
 
     val spec = colors.buttonSpec(variant, enabled)
+    val glow = colors.buttonGlow()
     val fill = remember(spec.containerColors) {
         if (spec.containerColors.size == 1) SolidColor(spec.containerColors.first())
         else Brush.horizontalGradient(spec.containerColors)
@@ -78,6 +83,7 @@ fun StudyFlowButton(
     Row(
         modifier = modifier
             .defaultMinSize(minWidth = ComponentSizes.MinTouchTarget, minHeight = ComponentSizes.MinTouchTarget)
+            .then(if (variant == ButtonVariant.Primary && enabled) Modifier.drawBehind { drawButtonGlow(glow) } else Modifier)
             .clip(shape)
             .background(brush = fill, shape = shape)
             .then(edge)
@@ -94,11 +100,7 @@ fun StudyFlowButton(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (loading) {
-            CircularProgressIndicator(
-                modifier = Modifier.size(ComponentSizes.ButtonSpinner),
-                color = spec.contentColor,
-                strokeWidth = ComponentSizes.FocusRingWidth,
-            )
+            LoadingDots(color = spec.contentColor, dot = ComponentSizes.LoadingDotSmall)
         } else {
             leadingContent?.invoke(this)
         }
@@ -112,3 +114,22 @@ fun StudyFlowButton(
         if (!loading) trailingContent?.invoke(this)
     }
 }
+
+/** A faint light under a primary button: a few soft rounded rectangles, each a little larger and pushed down. */
+private fun DrawScope.drawButtonGlow(color: Color) {
+    val bleed = ComponentSizes.ButtonGlowBleed.toPx()
+    val drop = ComponentSizes.ButtonGlowDrop.toPx()
+    val corner = ComponentSizes.ButtonCorner.toPx()
+    val layer = color.copy(alpha = color.alpha / GLOW_LAYERS)
+    for (i in 1..GLOW_LAYERS) {
+        val grow = bleed * i / GLOW_LAYERS
+        drawRoundRect(
+            color = layer,
+            topLeft = Offset(-grow, drop - grow),
+            size = Size(size.width + 2f * grow, size.height + 2f * grow),
+            cornerRadius = CornerRadius(corner + grow),
+        )
+    }
+}
+
+private const val GLOW_LAYERS = 4

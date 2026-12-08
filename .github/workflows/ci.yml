@@ -104,6 +104,10 @@ jobs:
         shell: bash
         run: python3 tools/brand/generate_brand_assets.py --check | tee -a "$GITHUB_STEP_SUMMARY"
 
+      - name: Verify generated icon data is up to date
+        shell: bash
+        run: python3 tools/icons/generate_lucide_icons.py --check | tee -a "$GITHUB_STEP_SUMMARY"
+
       # Asks aapt2 what the built APKs really contain: an adaptive icon with background, foreground and
       # monochrome layers resolving to the expected drawables.
       - name: Verify launcher icon packaging
