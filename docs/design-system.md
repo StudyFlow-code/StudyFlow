@@ -28,7 +28,7 @@ The "Flow Step" symbol (a continuous S ending in a separate node), the primary l
 
 ## Core components (Milestone 5)
 
-Buttons (four variants, loading and disabled), cards, dividers, section headers, text fields, subject chips, progress bar and card, loading indicator and empty state, all built only from the tokens above, content-sized, RTL-safe and 48 dp touch targets. Purpose, parameters, theme and RTL behavior, contrast results and limitations: [docs/components.md](components.md).
+Atmospheric backdrop, buttons (four variants, loading and disabled), cards and a featured card, icon tiles, dividers, section headers, text fields, subject chips, progress bar, ring and card, loading dots, empty state with an illustration and 16 line icons, all built only from the tokens above, content-sized, RTL-safe and 48 dp touch targets. Resources considered: [docs/visual-resources.md](visual-resources.md). Purpose, parameters, theme and RTL behavior, contrast results and limitations: [docs/components.md](components.md).
 
 ## Chart direction rule
 
