@@ -82,7 +82,13 @@ fun SubjectChip(
                     .clip(CircleShape)
                     .background(if (enabled) subjectColor else colors.divider),
             )
-            Text(text = label, style = StudyFlowTheme.typography.label, color = spec.content)
+            // weight(fill = false): a long name wraps inside the chip, and the check mark is never pushed out of it.
+            Text(
+                text = label,
+                style = StudyFlowTheme.typography.label,
+                color = spec.content,
+                modifier = Modifier.weight(1f, fill = false),
+            )
             if (selected) {
                 StudyFlowIcon(StudyFlowGlyph.Check, tint = spec.content, size = ComponentSizes.IconSmall)
             }

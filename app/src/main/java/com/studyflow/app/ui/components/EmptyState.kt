@@ -41,7 +41,7 @@ fun StudyFlowEmptyState(
             .fillMaxWidth()
             .padding(spacing.xl),
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(spacing.sm),
+        verticalArrangement = Arrangement.spacedBy(spacing.xs),
     ) {
         if (illustration != null) {
             illustration()

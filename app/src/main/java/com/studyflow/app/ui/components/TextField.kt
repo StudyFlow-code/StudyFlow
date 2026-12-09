@@ -79,7 +79,8 @@ fun StudyFlowTextField(
     val shape = ComponentShapes.Field
     val interactionSource = remember { MutableInteractionSource() }
     val focused by interactionSource.collectIsFocusedAsState()
-    val spec = colors.fieldSpec(focused = focused, error = errorText != null, enabled = enabled)
+    val hasError = errorText != null
+    val spec = remember(colors, focused, hasError, enabled) { colors.fieldSpec(focused = focused, error = hasError, enabled = enabled) }
 
     BasicTextField(
         value = value,
@@ -98,6 +99,10 @@ fun StudyFlowTextField(
         interactionSource = interactionSource,
         cursorBrush = SolidColor(colors.primary),
         decorationBox = { innerTextField ->
+            // The 48 dp clear button brings its own space, so the row gives up its end padding to keep the icon
+            // aligned with the warning icon and the text above it.
+            val showClear = trailingContent == null && !(errorText != null && enabled) &&
+                onClear != null && enabled && !readOnly && value.isNotEmpty()
             Column(verticalArrangement = Arrangement.spacedBy(spacing.xxs)) {
                 Text(text = label, style = typography.label, color = spec.label)
                 Row(
@@ -108,7 +113,7 @@ fun StudyFlowTextField(
                         .clip(shape)
                         .background(spec.fill)
                         .border(spec.borderWidth, spec.border, shape)
-                        .padding(horizontal = spacing.md),
+                        .padding(start = spacing.md, end = if (showClear) ComponentSizes.NoInset else spacing.md),
                     horizontalArrangement = Arrangement.spacedBy(spacing.sm),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {

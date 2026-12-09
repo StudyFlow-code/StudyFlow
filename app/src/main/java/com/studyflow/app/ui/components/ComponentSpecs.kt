@@ -53,8 +53,18 @@ object ComponentSizes {
     val WaveStroke: Dp = 1.5.dp
 
     /** How far the soft light under a primary button reaches beyond it, and how far it is pushed down. */
-    val ButtonGlowBleed: Dp = 12.dp
-    val ButtonGlowDrop: Dp = 6.dp
+    val ButtonGlowBleed: Dp = 10.dp
+    val ButtonGlowDrop: Dp = 5.dp
+
+    /**
+     * The most a card casts in the light theme, whatever the theme's elevation tokens say: a normal card barely
+     * lifts, the featured card lifts a little more. Dark theme tokens are zero, so dark cards never cast.
+     */
+    val CardShadowMax: Dp = 1.dp
+    val HeroShadowMax: Dp = 4.dp
+
+    /** The ring's default center text stops growing at this font scale, because the ring itself has a fixed size. */
+    const val RingTextMaxFontScale: Float = 1.3f
 
     /** Stroke of an icon glyph as a fraction of its size (1.8 on the 24-unit grid the icons are drawn on). */
     const val GlyphStrokeFraction: Float = 0.075f
@@ -102,7 +112,7 @@ object ComponentAlphas {
 
     /** Decorative wave lines on the featured card and (fainter) on the backdrop. */
     const val HeroWave: Float = 0.10f
-    const val BackdropWave: Float = 0.07f
+    const val BackdropWave: Float = 0.05f
 
     /** The two soft glows of the backdrop, strongest near the top. Tuned so hint text still reads on them. */
     const val BackdropTopDark: Float = 0.22f
@@ -111,10 +121,13 @@ object ComponentAlphas {
     const val BackdropBottomLight: Float = 0.08f
 
     /** The ring around a focused or invalid field. */
-    const val Halo: Float = 0.22f
+    const val Halo: Float = 0.14f
+
+    /** The brand-colored hairline at the top of the featured card (what sets it apart from a normal card). */
+    const val HeroEdge: Float = 0.40f
 
     /** The soft light under a primary button. */
-    const val Glow: Float = 0.30f
+    const val Glow: Float = 0.20f
 
     /** The small bright dot at the leading edge of a progress fill, and the faint halo around the ring's arc. */
     const val ProgressHead: Float = 0.75f
@@ -206,9 +219,15 @@ internal fun StudyFlowColors.heroSpec(): HeroSpec {
     return HeroSpec(
         fillColors = listOf(tint.copy(alpha = amount).compositeOver(base), surface),
         waveColor = primary.copy(alpha = ComponentAlphas.HeroWave),
-        borderColors = cardSpec().borderColors,
+        borderColors = listOf(
+            (if (isDark) primary else brandGradientStart).copy(alpha = ComponentAlphas.HeroEdge),
+            divider,
+        ),
     )
 }
+
+/** The quiet surface for secondary content (settings-like lists, notes): flat, hairline only, no light, no shadow. */
+internal fun StudyFlowColors.quietCardSpec(): CardSpec = CardSpec(listOf(surface), listOf(divider, divider), Color.Transparent)
 
 @Immutable
 internal data class BackdropSpec(val glowTop: Color, val glowBottom: Color, val waveColor: Color)

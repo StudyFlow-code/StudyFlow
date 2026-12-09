@@ -28,18 +28,19 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
-import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.coerceAtMost
 import androidx.compose.ui.unit.LayoutDirection
 import com.studyflow.app.ui.theme.StudyFlowTheme
 
@@ -47,21 +48,24 @@ import com.studyflow.app.ui.theme.StudyFlowTheme
  * The standard surface for grouped content, drawn as a designed surface rather than a flat box.
  *
  * Dark theme: a soft tonal gradient from the raised to the base surface, a faint light in the top start corner,
- * and a hairline that is brighter at the top and fades down; no shadow. Light theme: a clean white surface with
- * one soft shadow. Pass [onClick] to make the whole card tappable (ripple, focus ring, button semantics, at
- * least 48 dp tall). The height follows the content, so nothing clips when text is long or the font size grows.
+ * and a hairline that is brighter at the top and fades down; no shadow. Light theme: a clean white surface that
+ * barely lifts (a 1 dp shadow at most). Pass [onClick] to make the whole card tappable (ripple, focus ring, button
+ * semantics, at least 48 dp tall). The height follows the content, so nothing clips when text is long or the
+ * font size grows.
  *
- * Use it for grouped content. For the single most important card of a screen, use [StudyFlowHeroCard].
+ * Three levels, on purpose: [StudyFlowHeroCard] for the one thing to see first, this card for grouped content,
+ * and [quiet] = true for secondary content (a flat surface with a hairline: no light, no shadow, no gradient).
  */
 @Composable
 fun StudyFlowCard(
     modifier: Modifier = Modifier,
     onClick: (() -> Unit)? = null,
     contentPadding: PaddingValues = PaddingValues(StudyFlowTheme.spacing.md),
+    quiet: Boolean = false,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val colors = StudyFlowTheme.colors
-    val spec = colors.cardSpec()
+    val spec = remember(colors, quiet) { if (quiet) colors.quietCardSpec() else colors.cardSpec() }
     SurfaceColumn(
         modifier = modifier,
         onClick = onClick,
@@ -69,17 +73,19 @@ fun StudyFlowCard(
         fillColors = spec.fillColors,
         fromEnd = false,
         borderColors = spec.borderColors,
-        elevation = StudyFlowTheme.elevation.card,
-        decoration = { drawSheen(spec.sheen) },
+        elevation = if (quiet) ComponentSizes.NoInset else StudyFlowTheme.elevation.card.coerceAtMost(ComponentSizes.CardShadowMax),
+        sheen = spec.sheen,
+        waveColor = null,
         content = content,
     )
 }
 
 /**
  * The featured card: use it once per screen for the thing the student should see first (today's plan, the next
- * session). The surface carries some brand color from its top end corner and a few wave lines, and it has more
- * room inside than a normal card. Keep its text to the primary and secondary text colors (a unit test checks them
- * on the fill and under the waves). It follows the same rules as [StudyFlowCard] for taps, focus and height.
+ * session). The surface carries some brand color from its top end corner, a brand-colored hairline and a few
+ * faint wave lines, and it has more room inside than a normal card. Keep its text to the primary and secondary
+ * text colors (a unit test checks them on the fill and under the waves). It follows the same rules as
+ * [StudyFlowCard] for taps, focus and height.
  */
 @Composable
 fun StudyFlowHeroCard(
@@ -88,7 +94,8 @@ fun StudyFlowHeroCard(
     contentPadding: PaddingValues = PaddingValues(StudyFlowTheme.spacing.lg),
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    val spec = StudyFlowTheme.colors.heroSpec()
+    val colors = StudyFlowTheme.colors
+    val spec = remember(colors) { colors.heroSpec() }
     SurfaceColumn(
         modifier = modifier,
         onClick = onClick,
@@ -96,18 +103,18 @@ fun StudyFlowHeroCard(
         fillColors = spec.fillColors,
         fromEnd = true,
         borderColors = spec.borderColors,
-        elevation = StudyFlowTheme.elevation.raised,
-        decoration = {
-            val mirror = layoutDirection == LayoutDirection.Rtl
-            withTransform({ if (mirror) scale(-1f, 1f, pivot = Offset(size.width / 2f, 0f)) }) {
-                drawWaves(spec.waveColor, size.width, size.height)
-            }
-        },
+        elevation = StudyFlowTheme.elevation.raised.coerceAtMost(ComponentSizes.HeroShadowMax),
+        sheen = Color.Transparent,
+        waveColor = spec.waveColor,
         content = content,
     )
 }
 
-/** The shared body of the card family: clipped shape, gradient fill, decoration, hairline or focus ring, taps. */
+/**
+ * The shared body of the card family: clipped shape, then one cached drawing pass (gradient fill, optional corner
+ * light, optional wave lines; the brushes and paths are rebuilt only when the size or colors change), then the
+ * hairline or focus ring, then taps.
+ */
 @Composable
 private fun SurfaceColumn(
     modifier: Modifier,
@@ -117,7 +124,8 @@ private fun SurfaceColumn(
     fromEnd: Boolean,
     borderColors: List<Color>,
     elevation: Dp,
-    decoration: DrawScope.() -> Unit,
+    sheen: Color,
+    waveColor: Color?,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val colors = StudyFlowTheme.colors
@@ -125,18 +133,47 @@ private fun SurfaceColumn(
     val interactionSource = remember { MutableInteractionSource() }
     val focused by interactionSource.collectIsFocusedAsState()
     val hairline = StudyFlowTheme.elevation.hairline
+    val hairlineBrush = remember(borderColors) { Brush.verticalGradient(borderColors) }
     val edge: Modifier = if (focused) {
         Modifier.border(ComponentSizes.FocusRingWidth, colors.focusRing, shape)
     } else {
-        Modifier.border(hairline, Brush.verticalGradient(borderColors), shape)
+        Modifier.border(hairline, hairlineBrush, shape)
     }
 
     Column(
         modifier = modifier
             .shadow(elevation, shape, clip = false)
             .clip(shape)
-            .drawBehind { drawFill(fillColors, fromEnd) }
-            .drawBehind(decoration)
+            .drawWithCache {
+                val rtl = layoutDirection == LayoutDirection.Rtl
+                val beginsAtRight = fromEnd != rtl
+                val fill: Brush = if (fillColors.size == 1) {
+                    SolidColor(fillColors.first())
+                } else {
+                    Brush.linearGradient(
+                        colors = fillColors,
+                        start = Offset(if (beginsAtRight) size.width else 0f, 0f),
+                        end = Offset(if (beginsAtRight) 0f else size.width, size.height),
+                    )
+                }
+                val light: Brush? = if (sheen == Color.Transparent) null else Brush.radialGradient(
+                    colors = listOf(sheen, Color.Transparent),
+                    center = Offset(if (rtl) size.width else 0f, 0f),
+                    radius = size.maxDimension * SHEEN_REACH,
+                )
+                val paths = if (waveColor == null) emptyList() else wavePaths(size.width, size.height)
+                val waves = if (waveColor == null) null else waveBrush(waveColor, size.width)
+                val stroke = Stroke(width = ComponentSizes.WaveStroke.toPx())
+                onDrawBehind {
+                    drawRect(fill)
+                    if (light != null) drawRect(light)
+                    if (waves != null) {
+                        withTransform({ if (rtl) scale(-1f, 1f, pivot = Offset(size.width / 2f, 0f)) }) {
+                            paths.forEach { drawPath(it, waves, style = stroke) }
+                        }
+                    }
+                }
+            }
             .then(edge)
             .then(
                 if (onClick != null) {
@@ -157,35 +194,6 @@ private fun SurfaceColumn(
     )
 }
 
-/** Fills the card with a diagonal gradient that begins in the top start corner, or the top end corner. */
-private fun DrawScope.drawFill(colors: List<Color>, fromEnd: Boolean) {
-    if (colors.size == 1) {
-        drawRect(SolidColor(colors.first()))
-        return
-    }
-    val beginsRight = fromEnd != (layoutDirection == LayoutDirection.Rtl)
-    drawRect(
-        Brush.linearGradient(
-            colors = colors,
-            start = Offset(if (beginsRight) size.width else 0f, 0f),
-            end = Offset(if (beginsRight) 0f else size.width, size.height),
-        ),
-    )
-}
-
-/** A faint radial light in the top start corner. Does nothing for a transparent color (light theme). */
-private fun DrawScope.drawSheen(color: Color) {
-    if (color == Color.Transparent) return
-    val x = if (layoutDirection == LayoutDirection.Rtl) size.width else 0f
-    drawRect(
-        brush = Brush.radialGradient(
-            colors = listOf(color, Color.Transparent),
-            center = Offset(x, 0f),
-            radius = size.maxDimension * SHEEN_REACH,
-        ),
-    )
-}
-
 /**
  * A rounded square with a soft gradient of [tint] and a fine outline behind an icon, used to give a card, a row
  * or an empty state a visual anchor. Put an icon (for example a [StudyFlowIcon] in [tint]) in [content].
@@ -198,7 +206,8 @@ fun StudyFlowIconTile(
     large: Boolean = false,
     content: @Composable BoxScope.() -> Unit,
 ) {
-    val spec = StudyFlowTheme.colors.tileSpec(tint)
+    val colors = StudyFlowTheme.colors
+    val spec = remember(colors, tint) { colors.tileSpec(tint) }
     val shape = if (large) ComponentShapes.TileLarge else ComponentShapes.Tile
     Box(
         modifier = modifier

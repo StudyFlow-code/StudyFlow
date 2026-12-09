@@ -65,8 +65,8 @@ fun StudyFlowButton(
     val interactionSource = remember { MutableInteractionSource() }
     val focused by interactionSource.collectIsFocusedAsState()
 
-    val spec = colors.buttonSpec(variant, enabled)
-    val glow = colors.buttonGlow()
+    val spec = remember(colors, variant, enabled) { colors.buttonSpec(variant, enabled) }
+    val glow = remember(colors) { colors.buttonGlow() }
     val fill = remember(spec.containerColors) {
         if (spec.containerColors.size == 1) SolidColor(spec.containerColors.first())
         else Brush.horizontalGradient(spec.containerColors)

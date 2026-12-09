@@ -29,6 +29,14 @@ The aim is a calm, atmospheric night-study look: deep navy, light that comes fro
 - **Empty states and loading.** `StudyFlowEmptyIllustration` is an original vector drawing from color tokens (no image, no animation). The loading indicator is three pulsing dots that stay still when the phone's "remove animations" setting is on.
 - **Arabic.** Not just a mirrored copy: Vazirmatn's larger sizes and taller lines are used (so buttons and chips are naturally roomier), decorative light and waves move to the end side, arrows mirror, the ring still runs clockwise, percentages stay Western digits left to right, and the illustration is not mirrored because it has no direction.
 
+### Final polish pass
+
+- **Three surface levels.** Hero card (brand-colored top edge, shadow capped at 4 dp in light), ordinary card (hairline, shadow capped at 1 dp in light), and `StudyFlowCard(quiet = true)` for secondary content: flat, no sheen, no shadow, one hairline. Tests check text contrast on all three in both themes.
+- **Quieter light.** Button glow 0.30 to 0.20 (bleed 12 to 10 dp), focus/error halo 0.22 to 0.14, backdrop waves 0.07 to 0.05. Tests cap these so they cannot drift back up.
+- **Accessibility.** The ring and the progress card announce once (children cleared, one description with range info). The ring's center text stops growing at 1.3x font scale so it stays inside the ring; chip and button labels wrap instead of pushing icons out. Loading dots stay still (no looping animation at all) when animations are off.
+- **Performance.** Backdrop and card gradients and wave paths are built once per size or color change (`drawWithCache`); component specs are `remember`ed. A source test forbids `drawBehind` in those files.
+- **Alignment.** Text-field clear icon lines up with the error icon; empty-state spacing tightened.
+
 ## The components
 
 | Component | Purpose | Key parameters |
@@ -96,3 +104,5 @@ Buttons: one Primary per screen (add `trailingContent = { StudyFlowIcon(StudyFlo
 - **No 3D and no animated illustration.** They were left out on purpose (see `docs/visual-resources.md`).
 - **Clear button** in the text field is a 48 dp target inside a 56 dp field; the touch behavior and announcement are unverified.
 - The existing `HomeScreen` and the debug panel still use stock Material controls; they will move to these components when their screens are redesigned.
+
+- **Polish pass is untested on a device too.** Ring text cap at 1.3x, wrapping of long French/Arabic labels, single announcement of the ring and the reduced-motion dots are checked by source rules and the browser simulation only; none were seen in Compose or TalkBack.

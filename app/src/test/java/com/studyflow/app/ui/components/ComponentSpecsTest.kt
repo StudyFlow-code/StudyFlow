@@ -246,6 +246,33 @@ class ComponentSpecsTest {
     }
 
     @Test
+    fun theThreeSurfaceLevelsAreDistinctAndReadable() {
+        for ((theme, c) in themes) {
+            val quiet = c.quietCardSpec()
+            assertEquals("$theme quiet card is flat", 1, quiet.fillColors.size)
+            assertEquals("$theme quiet card has no light", Color.Transparent, quiet.sheen)
+            for ((name, bg) in surfaces(c)) {
+                listOf("textPrimary" to c.textPrimary, "textSecondary" to c.textSecondary, "textTertiary" to c.textTertiary)
+                    .forEach { (text, fg) -> assertAtLeast(4.5, "$theme $text on the quiet card over $name", fg, bg) }
+            }
+            // The featured card is the only one with a brand-colored edge.
+            assertNotEquals("$theme hero edge differs from the card edge", c.cardSpec().borderColors.first(), c.heroSpec().borderColors.first())
+            assertEquals("$theme hero edge uses the brand color", ComponentAlphas.HeroEdge, c.heroSpec().borderColors.first().alpha, 0.01f)
+        }
+    }
+
+    @Test
+    fun lightingAndShadowsStaySubtle() {
+        assertTrue("button light", ComponentAlphas.Glow <= 0.25f)
+        assertTrue("field halo", ComponentAlphas.Halo <= 0.18f)
+        assertTrue("backdrop waves", ComponentAlphas.BackdropWave <= 0.06f)
+        assertTrue("hero waves are still the stronger of the two", ComponentAlphas.HeroWave > ComponentAlphas.BackdropWave)
+        assertTrue("the light theme's cards barely lift", ComponentSizes.CardShadowMax.value <= 1f)
+        assertTrue("the featured card lifts a little more", ComponentSizes.HeroShadowMax.value > ComponentSizes.CardShadowMax.value && ComponentSizes.HeroShadowMax.value <= 4f)
+        assertTrue("ring text must not grow much past the ring", ComponentSizes.RingTextMaxFontScale in 1.0f..1.5f)
+    }
+
+    @Test
     fun cardSheenKeepsAllTextReadable() {
         val c = DarkStudyFlowColors
         val spec = c.cardSpec()

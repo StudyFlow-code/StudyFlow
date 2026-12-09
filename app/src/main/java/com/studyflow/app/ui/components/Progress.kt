@@ -17,10 +17,12 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.State
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
@@ -37,13 +39,17 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.progressBarRangeInfo
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.coerceAtMost
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.LayoutDirection
 import com.studyflow.app.ui.theme.StudyFlowTheme
 import kotlin.math.cos
@@ -107,8 +113,9 @@ private fun DrawScope.drawBarHead(color: Color) {
 /**
  * A circular progress ring with the value in the middle (the percentage by default; pass [centerContent] to
  * replace it). The brand gradient fills clockwise from the top in every language, like a clock, with a faint
- * halo and a small bright dot at the leading end. [description] names what it measures for screen readers.
- * The percentage uses Western digits and always reads left to right, also inside Arabic text.
+ * halo and a small bright dot at the leading end. [description] names what it measures; screen readers get one
+ * element ("description, 65%") and skip the ring's inner content. The percentage uses Western digits and always
+ * reads left to right, also inside Arabic text.
  */
 @Composable
 fun StudyFlowProgressRing(
@@ -128,7 +135,7 @@ fun StudyFlowProgressRing(
     Box(
         modifier = modifier
             .size(size)
-            .semantics {
+            .clearAndSetSemantics {
                 progressBarRangeInfo = ProgressBarRangeInfo(fraction, 0f..1f)
                 stateDescription = "$percent%"
                 if (description != null) contentDescription = description
@@ -183,12 +190,22 @@ fun StudyFlowProgressRing(
         if (centerContent != null) {
             centerContent()
         } else {
-            Text(
-                text = "$percent%",
-                style = StudyFlowTheme.typography.numberMedium.copy(textDirection = TextDirection.Ltr),
-                color = colors.textPrimary,
-                textAlign = TextAlign.Center,
-            )
+            // The ring has a fixed size, so its own number stops growing at 1.3x text size; the percentage is
+            // still announced in full by screen readers and should also appear as normal text near the ring.
+            val density = LocalDensity.current
+            CompositionLocalProvider(
+                LocalDensity provides Density(density.density, density.fontScale.coerceAtMost(ComponentSizes.RingTextMaxFontScale)),
+            ) {
+                Text(
+                    text = "$percent%",
+                    style = StudyFlowTheme.typography.numberMedium.copy(textDirection = TextDirection.Ltr),
+                    color = colors.textPrimary,
+                    textAlign = TextAlign.Center,
+                    maxLines = 1,
+                    softWrap = false,
+                    modifier = Modifier.padding(horizontal = ComponentSizes.RingStroke * 1.5f),
+                )
+            }
         }
     }
 }
@@ -235,7 +252,10 @@ fun StudyFlowProgressCard(
             if (onClick != null) StudyFlowIcon(StudyFlowGlyph.Chevron, tint = colors.textSecondary)
         }
         Spacer(Modifier.height(spacing.sm))
-        StudyFlowProgressBar(progress = progress, color = accentColor, description = title)
+        // The card's own text already says the title and the percentage, so the bar adds nothing for screen readers.
+        Box(modifier = Modifier.clearAndSetSemantics {}) {
+            StudyFlowProgressBar(progress = progress, color = accentColor)
+        }
     }
 }
 
@@ -268,31 +288,42 @@ fun StudyFlowLoadingIndicator(
     }
 }
 
-/** Three pulsing dots, shared by the loading indicator and the loading button. Decorative: callers describe it. */
+/**
+ * Three dots, shared by the loading indicator and the loading button. Decorative: callers describe the state.
+ * They pulse one after another, unless animations are turned off on the phone: then they are drawn still and no
+ * animation clock is created at all.
+ */
 @Composable
 internal fun LoadingDots(color: Color, dot: Dp, modifier: Modifier = Modifier) {
-    val reduced = rememberReducedMotion()
-    val transition = rememberInfiniteTransition(label = "loading-dots")
+    if (rememberReducedMotion()) {
+        DotsRow(color, dot, modifier) { index -> rememberUpdatedState(1f - index * ComponentMotion.DotStaticStep) }
+    } else {
+        val transition = rememberInfiniteTransition(label = "loading-dots")
+        DotsRow(color, dot, modifier) { index ->
+            transition.animateFloat(
+                initialValue = ComponentMotion.DotRestingAlpha,
+                targetValue = 1f,
+                animationSpec = infiniteRepeatable(
+                    animation = tween(ComponentMotion.DotPulseMillis, easing = LinearEasing),
+                    repeatMode = RepeatMode.Reverse,
+                    initialStartOffset = StartOffset(index * ComponentMotion.DotStaggerMillis),
+                ),
+                label = "dot",
+            )
+        }
+    }
+}
+
+/** The row of dots; [alphaOf] gives each dot's opacity as state, read only while drawing (no recomposition per frame). */
+@Composable
+private fun DotsRow(color: Color, dot: Dp, modifier: Modifier, alphaOf: @Composable (Int) -> State<Float>) {
     Row(
         modifier = modifier,
         horizontalArrangement = Arrangement.spacedBy(ComponentSizes.LoadingDotGap),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         repeat(DOT_COUNT) { index ->
-            val dotAlpha: State<Float> = if (reduced) {
-                rememberUpdatedState(1f - index * ComponentMotion.DotStaticStep)
-            } else {
-                transition.animateFloat(
-                    initialValue = ComponentMotion.DotRestingAlpha,
-                    targetValue = 1f,
-                    animationSpec = infiniteRepeatable(
-                        animation = tween(ComponentMotion.DotPulseMillis, easing = LinearEasing),
-                        repeatMode = RepeatMode.Reverse,
-                        initialStartOffset = StartOffset(index * ComponentMotion.DotStaggerMillis),
-                    ),
-                    label = "dot",
-                )
-            }
+            val dotAlpha = alphaOf(index)
             Box(
                 modifier = Modifier
                     .size(dot)

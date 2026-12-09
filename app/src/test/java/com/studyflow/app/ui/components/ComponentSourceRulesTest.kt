@@ -125,4 +125,26 @@ class ComponentSourceRulesTest {
             assertTrue("${f.name} must not embed SVG path data", !Regex(""""M-?\d+[ ,.]""").containsMatchIn(f.readText()))
         }
     }
+
+    @Test
+    fun backgroundsAndCardsCacheTheirBrushesAndPaths() {
+        listOf("Atmosphere.kt", "Surfaces.kt").forEach { name ->
+            val text = files.single { it.name == name }.readText()
+            assertTrue("$name should build brushes and paths once per size with drawWithCache", text.contains("drawWithCache"))
+            assertTrue("$name should not rebuild them on every frame with drawBehind", !text.contains("drawBehind"))
+        }
+    }
+
+    @Test
+    fun longTextWrapsInsideButtonsAndChipsInsteadOfPushingContentOut() {
+        listOf("Buttons.kt", "Chips.kt").forEach { name ->
+            assertTrue("$name label needs weight(1f, fill = false)", files.single { it.name == name }.readText().contains("weight(1f, fill = false)"))
+        }
+    }
+
+    @Test
+    fun ringAndProgressCardAreAnnouncedOnceByScreenReaders() {
+        val text = files.single { it.name == "Progress.kt" }.readText()
+        assertTrue("the ring and the card's bar must hide their inner semantics", Regex("clearAndSetSemantics").findAll(text).count() >= 2)
+    }
 }

@@ -76,16 +76,20 @@ COPY = {
                fieldB="Due date", fieldBPh="Choose a date", fieldBErr="Pick a date to continue",
                add="Add subject", view="View plan", more="Learn more", saving="Saving", disabled="Unavailable",
                emptyT="No tasks yet", emptyM="Add your first task and StudyFlow will plan the rest.", cta="Add task",
-               loading="Loading your data", states="Buttons and states"),
+               loading="Loading your data", states="Buttons and states", longT="Long text (French)",
+               longChip="Mathématiques appliquées et statistiques", longBtn="Réviser le chapitre sur les équations différentielles",
+               longTitle="Physique : mécanique et ondes", longSub="Chapitres terminés cette semaine"),
     "ar": dict(dir="rtl", date="الثلاثاء 8 ديسمبر", hello="مساء الخير، سلمى", plan="خطة اليوم", planTitle="3 جلسات",
-               planNext="التالي: مراجعة الرياضيات 18:30", ringLabel="منجز", start="ابدأ الجلسة", subjects="موادك",
+               planNext="التالي: مراجعة الرياضيات الساعة 18:30", ringLabel="منجز", start="ابدأ الجلسة", subjects="موادك",
                subjectsSub="4 مواد نشطة", seeall="عرض الكل", chips=["الرياضيات", "الفيزياء", "الكيمياء", "العربية"],
                math="الرياضيات", mathSub="5 من 8 فصول", phys="الفيزياء", physSub="2 من 5 فصول",
                fieldA="عنوان المهمة", fieldAText="حل التمارين من 4 إلى 9", fieldAHint="يظهر في خطتك",
                fieldB="تاريخ الاستحقاق", fieldBPh="اختر تاريخاً", fieldBErr="اختر تاريخاً للمتابعة",
                add="إضافة مادة", view="عرض الخطة", more="اعرف المزيد", saving="جارٍ الحفظ", disabled="غير متاح",
                emptyT="لا توجد مهام بعد", emptyM="أضف أول مهمة وسنخطط لك الباقي.", cta="إضافة مهمة",
-               loading="جارٍ تحميل بياناتك", states="الأزرار والحالات"),
+               loading="جارٍ تحميل بياناتك", states="الأزرار والحالات", longT="نص طويل",
+               longChip="الرياضيات التطبيقية والإحصاء المتقدم", longBtn="مراجعة الفصل الخاص بالمعادلات التفاضلية",
+               longTitle="الفيزياء: الميكانيكا والموجات", longSub="الفصول المنجزة هذا الأسبوع"),
 }
 
 SCREEN_H = 800  # a phone screen's height in dp: the backdrop is fixed to the screen, not to the scrolling content
@@ -201,14 +205,17 @@ def panel(theme, c, lang):
         shadow = "none"
         sheen = (f"radial-gradient(circle at {'100%' if rtl else '0'} 0,{rgba(c['primary'], ALPHA['Sheen'])} 0,transparent 90%)")
     else:
-        card_fill, card_border, shadow, sheen = c["surface"], f"linear-gradient({c['divider']},{c['divider']})", "0 2px 6px rgba(14,21,53,.10)", "none"
+        card_fill, card_border, shadow, sheen = c["surface"], f"linear-gradient({c['divider']},{c['divider']})", "0 1px 3px rgba(14,21,53,.10)", "none"
+    hero_edge = c['primary'] if dark else c['brandGradientStart']
+    hero_border = f"linear-gradient({rgba(hero_edge, ALPHA['HeroEdge'])},{c['divider']})"
+    quiet_css = f"border:1px solid {c['divider']};border-radius:20px;background:{c['surface']};padding:16px"
     card_css = (f"border:1px solid transparent;border-radius:20px;background:{sheen},{card_fill} padding-box,{card_border} border-box;"
                 f"box-shadow:{shadow};padding:16px")
     hero_top = over(c["buttonGradientStart"] if dark else c["brandGradientStart"], ALPHA["HeroTintDark"] if dark else ALPHA["HeroTintLight"],
                     c["surfaceHigh"] if dark else c["surface"])
     hero_css = (f"position:relative;overflow:hidden;border:1px solid transparent;border-radius:20px;"
-                f"background:linear-gradient({'to bottom right' if rtl else 'to bottom left'},{hero_top},{c['surface']}) padding-box,{card_border} border-box;"
-                f"box-shadow:{'none' if dark else '0 8px 18px rgba(14,21,53,.14)'};padding:24px")
+                f"background:linear-gradient({'to bottom right' if rtl else 'to bottom left'},{hero_top},{c['surface']}) padding-box,{hero_border} border-box;"
+                f"box-shadow:{'none' if dark else '0 4px 10px rgba(14,21,53,.12)'};padding:24px")
     hero_wave = (c["primary"], ALPHA["HeroWave"])
 
     def tile(inner, tint, large=False):
@@ -271,9 +278,9 @@ def panel(theme, c, lang):
     def chip(i, name, selected=False, disabled=False):
         border = c["divider"] if disabled else (c["primary"] if selected else c["outline"])
         fg = c["textTertiary"] if disabled else (c["textPrimary"] if selected else c["textSecondary"])
-        return (f"<span style='display:inline-flex;align-items:center;gap:8px;border-radius:999px;padding:8px 12px;"
+        return (f"<span style='display:inline-flex;max-width:100%;box-sizing:border-box;align-items:center;gap:8px;border-radius:999px;padding:8px 12px;"
                 f"background:{rgba(c['primary'], ALPHA['SoftTint']) if selected else 'transparent'};border:{2 if selected else 1}px solid {border};{ts('label', fg)}'>"
-                f"<i style='width:10px;height:10px;border-radius:50%;background:{c['divider'] if disabled else subs[i]};display:inline-block'></i>{name}"
+                f"<i style='flex:none;width:10px;height:10px;border-radius:50%;background:{c['divider'] if disabled else subs[i]};display:inline-block'></i><span style='min-width:0'>{name}</span>"
                 f"{glyph('Check', fg, rtl, 16) if selected else ''}</span>")
 
     chips = "".join([chip(0, copy["chips"][0], True), chip(1, copy["chips"][1]), chip(2, copy["chips"][2]), chip(3, copy["chips"][3], disabled=True)])
@@ -319,12 +326,17 @@ def panel(theme, c, lang):
         f"<div style='flex:1'><div style=\"{ts('sectionHeading', c['textPrimary'])}\">{title}</div><div style=\"{ts('bodySecondary', c['textSecondary'])}\">{sub}</div></div>{action}</div>")
     see_all = (f"<span style=\"{base_btn}{ts('button', c['primary'])}padding:8px 12px;align-self:center\">{copy['seeall']}{glyph('Arrow', c['primary'], rtl, 18)}</span>")
 
-    states = (f"<div style='{card_css};display:flex;flex-direction:column;gap:12px'>"
+    states = (f"<div style='{quiet_css};display:flex;flex-direction:column;gap:12px'>"
               f"<div style=\"{ts('label', c['textSecondary'])}\">{copy['states']}</div>"
               f"<div style='display:flex;flex-wrap:wrap;gap:10px'>{button('secondary', copy['add'], trail=glyph('Add', c['textPrimary'], rtl))}"
               f"{button('outlined', copy['view'])}{button('text', copy['more'], trail=glyph('Arrow', c['primary'], rtl))}</div>"
               f"<div style='display:flex;flex-wrap:wrap;gap:10px'>{button('primary', copy['saving'], lead=dots(on, SIZE['LoadingDotSmall']))}{button('disabled', copy['disabled'])}</div></div>")
 
+    long_card = (f"<div style='{quiet_css};display:flex;flex-direction:column;gap:12px'>"
+                 f"<div style=\"{ts('label', c['textSecondary'])}\">{copy['longT']}</div>"
+                 f"<div>{chip(0, copy['longChip'], True)}</div>"
+                 f"{button('secondary', copy['longBtn'], trail=glyph('Arrow', c['textPrimary'], rtl), full=True)}"
+                 f"{pcard(copy['longTitle'], copy['longSub'], 48, subs[2], 'Trending')}</div>")
     empty = (f"<div style='{card_css};display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;padding:24px 16px'>"
              f"{illustration(c)}<div style=\"{ts('title', c['textPrimary'])}\">{copy['emptyT']}</div>"
              f"<div style=\"{ts('bodySecondary', c['textSecondary'])};max-width:280px\">{copy['emptyM']}</div><div style='height:8px'></div>"
@@ -341,7 +353,7 @@ def panel(theme, c, lang):
             f"<div style='display:flex;flex-wrap:wrap;gap:8px'>{chips}</div>"
             f"{pcard(copy['math'], copy['mathSub'], 62, subs[0], 'Book')}{pcard(copy['phys'], copy['physSub'], 40, subs[1], 'Focus')}"
             f"<div style='display:flex;flex-direction:column;gap:16px'>{field('focus')}{field('error')}</div>"
-            f"{states}{empty}</div></section>")
+            f"{states}{long_card}{empty}</div></section>")
 
 
 def main(out):
