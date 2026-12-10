@@ -49,7 +49,39 @@ def _c(ctx):
 
 
 def _subject(ctx, i):
+    ctx.fact("subject", i)
     return ctx.subjects[i]
+
+
+def _g(ctx, name):
+    """A glyph the specimen passes explicitly (as the Kotlin entry does); records it and returns the name."""
+    ctx.fact("glyph", name)
+    return name
+
+
+class RecordingCopy(dict):
+    """Sample copy that records which keys a builder reads (copy:<key>, label:<i> for subject labels)."""
+
+    def __init__(self, copy: dict, ctx: Ctx):
+        super().__init__(copy)
+        self._ctx = ctx
+
+    def __getitem__(self, key):
+        value = super().__getitem__(key)
+        if key == "subjects":
+            return _RecordingList(value, self._ctx)
+        self._ctx.fact("copy", key)
+        return value
+
+
+class _RecordingList(list):
+    def __init__(self, items, ctx):
+        super().__init__(items)
+        self._ctx = ctx
+
+    def __getitem__(self, i):
+        self._ctx.fact("label", i)
+        return super().__getitem__(i)
 
 
 # ---------------------------------------------------------------------------------------------------------------
@@ -59,6 +91,8 @@ class GlyphGrid(W):
     def __init__(self, ctx: Ctx, columns: int = 4):
         self.ctx, self.cols = ctx, columns
         self.names = [n for n, _ in tokens.glyph_order()]
+        for n in self.names:
+            ctx.fact("glyph", n)
 
     def measure(self, max_w):
         rows = math.ceil(len(self.names) / self.cols)
@@ -72,7 +106,7 @@ class GlyphGrid(W):
             col, row = i % self.cols, i // self.cols
             cx = x + (w - (col + 1) * cw if ctx.rtl else col * cw)
             top = y + row * (self.row_h + 12)
-            draw_glyph(ctx, name, cx + (cw - 24) / 2, top, 24, ctx.c["textPrimary"])
+            draw_glyph(ctx, name, cx + (cw - 22) / 2, top, 22, ctx.c["textPrimary"])
             tw = ctx.chrome.width(name, ctx.chrome_style("micro"), False)
             ctx.chrome.draw_line(ctx.cv, cx + (cw - tw) / 2, top + 30, name, ctx.chrome_style("micro"), gfx.Solid(ctx.c["textTertiary"]), False)
 
@@ -80,10 +114,13 @@ class GlyphGrid(W):
 class MirrorTable(W):
     """The same glyphs in LTR and RTL: Arrow and Chevron flip, Trending (a time axis) and Check do not."""
 
-    NAMES = ("Arrow", "Chevron", "Trending", "Check")
-
     def __init__(self, ctx: Ctx):
         self.ctx = ctx
+        order = tokens.glyph_order()
+        # the Kotlin showcase: every glyph that mirrors in RTL, then the first two that do not
+        self.NAMES = tuple([n for n, m in order if m] + [n for n, m in order if not m][:2])
+        for n in self.NAMES:
+            ctx.fact("glyph", n)
 
     def measure(self, max_w):
         return max_w, 14 + 8 + 2 * 28 + 8
@@ -102,7 +139,7 @@ class MirrorTable(W):
             ctx.chrome.draw_line(ctx.cv, x, ry + 2, "RTL" if rtl_row else "LTR", st, paint, False)
             for i, name in enumerate(self.NAMES):
                 mirror = rtl_row and tokens.mirrors_in_rtl(name)
-                draw_glyph(ctx, name, x + label_w + i * cw + (cw - 24) / 2, ry, 24, ctx.c["textPrimary"], mirror=mirror)
+                draw_glyph(ctx, name, x + label_w + i * cw + (cw - 22) / 2, ry, 22, ctx.c["textPrimary"], mirror=mirror)
         ctx.mark("mirror.table", x, y, w, h)
 
 
@@ -111,11 +148,16 @@ class RowsWithDividers(W):
 
     def __init__(self, ctx: Ctx, copy: dict, inset: bool = False):
         c, sp = ctx.c, ctx.sp
-        row = lambda text, glyph: Row(ctx, [IconTile(ctx, glyph), Text(ctx, text, "body", c["textPrimary"])], gap=sp["sm"], valign="center")
+        def row(text, glyph, i):
+            ctx.fact("glyph", glyph)
+            ctx.fact("subject", i)
+            return Row(ctx, [IconTile(ctx, glyph, ctx.subjects[i]), Text(ctx, text, "body", c["textPrimary"])], gap=sp["sm"], valign="center")
         inset = (ctx.sz["IconTile"] + sp["sm"]) if inset else 0
-        self.col = Column(ctx, [row(copy["row1"], "Book"), Spacer(0, sp["xs"]), Divider(ctx, inset if inset else 0), Spacer(0, sp["xs"]),
-                                row(copy["row2"], "Focus"), Spacer(0, sp["xs"]), Divider(ctx, inset if inset else 0), Spacer(0, sp["xs"]),
-                                row(copy["row3"], "Document")], halign="stretch")
+        if inset:
+            ctx.fact("flag", "startInset")
+        self.col = Column(ctx, [row(copy["row1"], "Book", 0), Spacer(0, sp["xs"]), Divider(ctx, inset if inset else 0), Spacer(0, sp["xs"]),
+                                row(copy["row2"], "Focus", 1), Spacer(0, sp["xs"]), Divider(ctx, inset if inset else 0), Spacer(0, sp["xs"]),
+                                row(copy["row3"], "Document", 2)], halign="stretch")
 
     def measure(self, max_w):
         return self.col.measure(max_w)
@@ -164,6 +206,8 @@ def reg(component: str, state: str, cell: str = "full", note: Optional[str] = No
 
 
 # StudyFlowButton ---------------------------------------------------------------------------------------------
+# Every builder below mirrors the entry of the same name in the Kotlin ShowcaseSpecimens.kt (Kotlin is the source of
+# truth). Parameters are recorded as facts while building (Ctx.fact) and compared with the Kotlin source by the tests.
 _BTN_KEY = {"primary": "btn_primary", "secondary": "btn_secondary", "outlined": "btn_outlined", "text": "btn_text"}
 
 
@@ -172,8 +216,9 @@ def _button_states():
         for state in ("normal", "disabled", "loading"):
             def make(variant=variant, state=state):
                 def fn(ctx, copy):
-                    label = copy["saving"] if state == "loading" else copy[_BTN_KEY[variant]]
-                    return Button(ctx, label, variant, enabled=state != "disabled", loading=state == "loading")
+                    if state == "loading":
+                        copy["saving"]  # Kotlin passes this as loadingDescription (accessibility text): recorded, not drawn
+                    return Button(ctx, copy[_BTN_KEY[variant]], variant, enabled=state != "disabled", loading=state == "loading")
                 return fn
             reg("StudyFlowButton", f"{variant}/{state}", cell="half")(make())
 
@@ -183,73 +228,68 @@ _button_states()
 
 @reg("StudyFlowButton", "with-icons")
 def _(ctx, copy):
-    return Button(ctx, copy["add_subject"], "secondary", leading="Add", trailing="Arrow")
+    return Button(ctx, copy["start"], "primary", leading=_g(ctx, "Add"), trailing=_g(ctx, "Arrow"))
 
 
 @reg("StudyFlowButton", "full-width")
 def _(ctx, copy):
-    return Button(ctx, copy["start"], "primary", trailing="Arrow", full=True)
+    return Button(ctx, copy["add_subject"], "primary", full=True)
 
 
 @reg("StudyFlowButton", "long-label")
 def _(ctx, copy):
-    return Button(ctx, copy["long_button"], "primary", trailing="Arrow")
+    return Button(ctx, copy["long_button"], "primary", full=True)
 
 
 # Cards -------------------------------------------------------------------------------------------------------
-def _hero(ctx, copy, long=False):
+def _hero(ctx, copy, body_key):
     c, sp = ctx.c, ctx.sp
-    body = Text(ctx, copy["long_card"] if long else copy["hero_next"], "body" if long else "bodySecondary", c["textPrimary"] if long else c["textSecondary"])
-    col = Column(ctx, [Row(ctx, [Icon(ctx, "Plan", c["primary"], 18), Text(ctx, copy["hero_label"], "label", c["textSecondary"])], gap=sp["xs"]),
-                       Text(ctx, copy["hero_title"], "numberLarge", c["textPrimary"]), body, Spacer(0, sp["sm"]),
-                       Button(ctx, copy["long_button"] if long else copy["start"], "primary", trailing="Arrow", full=True)],
-                 gap=sp["xxs"], halign="stretch")
+    col = Column(ctx, [Text(ctx, copy["hero_label"], "label", c["textSecondary"]),
+                       Text(ctx, copy["hero_title"], "numberLarge", c["textPrimary"]),
+                       Text(ctx, copy[body_key], "bodySecondary", c["textSecondary"])], gap=sp["xxs"], halign="stretch")
     return Surface(ctx, col, "hero")
 
 
 @reg("StudyFlowHeroCard", "default")
 def _(ctx, copy):
-    return _hero(ctx, copy)
+    return _hero(ctx, copy, "hero_next")
 
 
 @reg("StudyFlowHeroCard", "long-content")
 def _(ctx, copy):
-    return _hero(ctx, copy, long=True)
+    return _hero(ctx, copy, "long_card")
 
 
-def _ordinary(ctx, copy, kind="ordinary"):
+def _card(ctx, copy, title_key, body_key, quiet=False):
     c, sp = ctx.c, ctx.sp
-    if kind == "quiet":
-        col = Column(ctx, [Text(ctx, copy["quiet_title"], "label", c["textSecondary"]), Text(ctx, copy["quiet_body"], "bodySecondary", c["textSecondary"])], gap=sp["xxs"], halign="stretch")
-    else:
-        col = Column(ctx, [Text(ctx, copy["card_title"], "sectionHeading", c["textPrimary"]),
-                           Text(ctx, copy["card_body"], "bodySecondary", c["textSecondary"]),
-                           Row(ctx, [Button(ctx, copy["card_action"], "text", trailing="Arrow")], gap=0)], gap=sp["xxs"], halign="stretch")
-    return Surface(ctx, col, kind)
+    title = Text(ctx, copy[title_key], "label" if quiet else "sectionHeading", c["textSecondary"] if quiet else c["textPrimary"])
+    col = Column(ctx, [title, Text(ctx, copy[body_key], "bodySecondary", c["textSecondary"])], gap=sp["xxs"], halign="stretch")
+    return Surface(ctx, col, "quiet" if quiet else "ordinary")
 
 
 @reg("StudyFlowCard", "ordinary")
 def _(ctx, copy):
-    return _ordinary(ctx, copy)
+    return _card(ctx, copy, "card_title", "card_body")
 
 
 @reg("StudyFlowCard", "quiet")
 def _(ctx, copy):
-    return _ordinary(ctx, copy, "quiet")
+    return _card(ctx, copy, "quiet_title", "quiet_body", quiet=True)
 
 
 @reg("StudyFlowCard", "tappable", note="looks the same; ripple and focus ring only when used")
 def _(ctx, copy):
     c, sp = ctx.c, ctx.sp
-    row = Row(ctx, [IconTile(ctx, "Document"), Column(ctx, [Text(ctx, copy["card_title"], "sectionHeading", c["textPrimary"]),
-                                                            Text(ctx, copy["quiet_body"], "bodySecondary", c["textSecondary"])]),
-                    Icon(ctx, "Chevron", c["textSecondary"])], gap=sp["sm"], fill=[1], full_width=True)
+    ctx.fact("flag", "tappable")
+    row = Row(ctx, [IconTile(ctx, _g(ctx, "Document")), Column(ctx, [Text(ctx, copy["card_title"], "sectionHeading", c["textPrimary"]),
+                                                                     Text(ctx, copy["card_body"], "bodySecondary", c["textSecondary"])]),
+                    Icon(ctx, _g(ctx, "Chevron"), c["textSecondary"])], gap=sp["sm"], fill=[1], full_width=True)
     return Surface(ctx, row, "ordinary", min_height=ctx.sz["MinTouchTarget"])
 
 
 @reg("StudyFlowCard", "long-content")
 def _(ctx, copy):
-    return Surface(ctx, Text(ctx, copy["long_card"], "body", ctx.c["textPrimary"]), "ordinary")
+    return _card(ctx, copy, "card_title", "long_card")
 
 
 # Text fields -------------------------------------------------------------------------------------------------
@@ -260,12 +300,13 @@ def _(ctx, copy):
 
 @reg("StudyFlowTextField", "filled-clearable")
 def _(ctx, copy):
-    return Field(ctx, copy["f_label"], value=copy["f_value"], supporting=copy["f_hint"], clearable=True)
+    copy["btn_text"]  # Kotlin passes this as clearDescription (accessibility text): recorded, not drawn
+    return Field(ctx, copy["f_label"], value=copy["f_value"], clearable=True)
 
 
 @reg("StudyFlowTextField", "focused", note="cursor drawn as one frame; it blinks on a device")
 def _(ctx, copy):
-    return Field(ctx, copy["f_label"], value=copy["f_value"], supporting=copy["f_hint"], focused=True)
+    return Field(ctx, copy["f_label"], value=copy["f_value"], focused=True)
 
 
 @reg("StudyFlowTextField", "error")
@@ -285,7 +326,7 @@ def _(ctx, copy):
 
 @reg("StudyFlowTextField", "leading-icon")
 def _(ctx, copy):
-    return Field(ctx, copy["f_search"], placeholder=copy["f_search_ph"], leading="Book")
+    return Field(ctx, copy["f_search"], placeholder=copy["f_search_ph"], leading=_g(ctx, "Book"))
 
 
 @reg("StudyFlowTextField", "long-value", note="single line: text is cut at the box edge")
@@ -296,7 +337,7 @@ def _(ctx, copy):
 # Chips -------------------------------------------------------------------------------------------------------
 @reg("SubjectChip", "unselected", cell="half")
 def _(ctx, copy):
-    return Chip(ctx, copy["subjects"][1], _subject(ctx, 1))
+    return Chip(ctx, copy["subjects"][0], _subject(ctx, 0))
 
 
 @reg("SubjectChip", "selected", cell="half")
@@ -306,22 +347,22 @@ def _(ctx, copy):
 
 @reg("SubjectChip", "disabled", cell="half")
 def _(ctx, copy):
-    return Chip(ctx, copy["subjects"][2], _subject(ctx, 2), enabled=False)
+    return Chip(ctx, copy["subjects"][1], _subject(ctx, 1), enabled=False)
 
 
 @reg("SubjectChip", "static-label", cell="half", note="no onClick")
 def _(ctx, copy):
-    return Chip(ctx, copy["subjects"][3], _subject(ctx, 3), clickable=False)
+    return Chip(ctx, copy["subjects"][2], _subject(ctx, 2), clickable=False)
 
 
 @reg("SubjectChip", "all-subject-colors", note="the 8 SubjectColors in their fixed order")
 def _(ctx, copy):
-    return Flow(ctx, [Chip(ctx, copy["subjects"][i], _subject(ctx, i), clickable=False) for i in range(8)], hgap=ctx.sp["xs"], vgap=ctx.sp["xs"])
+    return Flow(ctx, [Chip(ctx, copy["subjects"][i], _subject(ctx, i)) for i in range(8)], hgap=ctx.sp["xs"], vgap=ctx.sp["xs"])
 
 
 @reg("SubjectChip", "long-label")
 def _(ctx, copy):
-    return Chip(ctx, copy["long_chip"], _subject(ctx, 0), selected=True)
+    return Chip(ctx, copy["long_chip"], _subject(ctx, 3), selected=True)
 
 
 # Progress ----------------------------------------------------------------------------------------------------
@@ -332,7 +373,7 @@ def _bar(state, value, color_index=None):
 
 
 _bar("empty", 0.0)
-_bar("partial", 0.72)
+_bar("partial", 0.62)
 _bar("complete", 1.0)
 _bar("subject-color", 0.45, 2)
 
@@ -355,12 +396,12 @@ _ring("complete", 1.0)
 
 @reg("StudyFlowProgressRing", "custom-center", cell="half")
 def _(ctx, copy):
-    return Ring(ctx, 0.35, Icon(ctx, "Trophy", ctx.c["primary"], 28))
+    return Ring(ctx, 0.35, Icon(ctx, _g(ctx, "Trophy"), ctx.c["primary"], 28))
 
 
 @reg("StudyFlowProgressCard", "with-icon")
 def _(ctx, copy):
-    return ProgressCard(ctx, copy["p_title"], 0.62, copy["p_sub"], _subject(ctx, 0), "Book")
+    return ProgressCard(ctx, copy["p_title"], 0.62, copy["p_sub"], _subject(ctx, 0), _g(ctx, "Book"))
 
 
 @reg("StudyFlowProgressCard", "no-icon")
@@ -370,17 +411,18 @@ def _(ctx, copy):
 
 @reg("StudyFlowProgressCard", "tappable", note="forward chevron when onClick is set")
 def _(ctx, copy):
-    return ProgressCard(ctx, copy["p2_title"], 0.4, copy["p2_sub"], _subject(ctx, 2), "Focus", tappable=True)
+    return ProgressCard(ctx, copy["p2_title"], 0.4, copy["p2_sub"], _subject(ctx, 2), _g(ctx, "Focus"), tappable=True)
 
 
 @reg("StudyFlowProgressCard", "long-title")
 def _(ctx, copy):
-    return ProgressCard(ctx, copy["p_long"], 0.48, copy["p_long_sub"], _subject(ctx, 2), "Trending", tappable=True)
+    return ProgressCard(ctx, copy["p_long"], 0.3, copy["p_long_sub"], _subject(ctx, 3))
 
 
 # Loading, empty ----------------------------------------------------------------------------------------------
 @reg("StudyFlowLoadingIndicator", "default", cell="half", note="still frame (animations off)")
 def _(ctx, copy):
+    copy["loading"]  # Kotlin passes this as the accessibility description: recorded, not drawn
     return Loading(ctx)
 
 
@@ -391,17 +433,17 @@ def _(ctx, copy):
 
 @reg("StudyFlowEmptyState", "illustration-action")
 def _(ctx, copy):
-    return EmptyState(ctx, copy["e_title"], copy["e_msg"], illustration=True, action=Button(ctx, copy["e_cta"], "primary", trailing="Add"))
+    return EmptyState(ctx, copy["e_title"], copy["e_msg"], illustration=True, action=Button(ctx, copy["e_cta"], "primary"))
 
 
 @reg("StudyFlowEmptyState", "icon-tile")
 def _(ctx, copy):
-    return EmptyState(ctx, copy["e2_title"], copy["e2_msg"], icon="Timer")
+    return EmptyState(ctx, copy["e2_title"], copy["e2_msg"], icon=_g(ctx, "Plan"))
 
 
 @reg("StudyFlowEmptyState", "long-copy")
 def _(ctx, copy):
-    return EmptyState(ctx, copy["e_title"], copy["e_long"], icon="Document")
+    return EmptyState(ctx, copy["e_title"], copy["e_long"], illustration=True)
 
 
 @reg("StudyFlowEmptyIllustration", "default")
@@ -420,28 +462,28 @@ def _(ctx, copy):
     return MirrorTable(ctx)
 
 
-@reg("StudyFlowIcon", "sizes-and-tints")
+@reg("StudyFlowIcon", "sizes-and-tints", note="16, 20, 22 and 44 dp")
 def _(ctx, copy):
     c = ctx.c
-    items = [Icon(ctx, "Book", c["primary"], 16), Icon(ctx, "Book", c["primary"], 20), Icon(ctx, "Book", c["primary"], 28)]
-    items += [Icon(ctx, g, col, 20) for g, col in (("Check", c["success"]), ("Warning", c["warning"]), ("Close", c["error"]), ("Bell", c["accent"]), ("Timer", c["textSecondary"]))]
+    items = [Icon(ctx, _g(ctx, "Trophy"), _subject(ctx, 0), ctx.sz["IconSmall"]), Icon(ctx, "Trophy", _subject(ctx, 1), ctx.sz["IconMedium"]),
+             Icon(ctx, "Trophy", _subject(ctx, 2), ctx.sz["IconTile"] / 2), Icon(ctx, "Trophy", c["primary"], ctx.sz["IconTile"])]
     return Flow(ctx, items, hgap=ctx.sp["md"], vgap=ctx.sp["xs"])
 
 
 @reg("StudyFlowIconTile", "default", cell="half", note="44 dp")
 def _(ctx, copy):
-    return IconTile(ctx, "Book")
+    return IconTile(ctx, _g(ctx, "Bell"))
 
 
 @reg("StudyFlowIconTile", "large", cell="half", note="64 dp")
 def _(ctx, copy):
-    return IconTile(ctx, "Trophy", large=True)
+    return IconTile(ctx, _g(ctx, "Timer"), large=True)
 
 
 @reg("StudyFlowIconTile", "subject-tints")
 def _(ctx, copy):
-    glyphs = ("Book", "Focus", "Plan", "Achieve", "Bell", "Timer", "Trending", "Document")
-    return Flow(ctx, [IconTile(ctx, g, _subject(ctx, i)) for i, g in enumerate(glyphs)], hgap=ctx.sp["xs"], vgap=ctx.sp["xs"])
+    glyphs = ("Book", "Trending", "Achieve", "Plan")
+    return Flow(ctx, [IconTile(ctx, _g(ctx, g), _subject(ctx, i)) for i, g in enumerate(glyphs)], hgap=ctx.sp["sm"], vgap=ctx.sp["sm"])
 
 
 # Structure ---------------------------------------------------------------------------------------------------
@@ -457,12 +499,12 @@ def _(ctx, copy):
 
 @reg("SectionHeader", "with-action")
 def _(ctx, copy):
-    return SectionHeader(ctx, copy["h_title"], copy["h_sub"], Button(ctx, copy["see_all"], "text", trailing="Arrow"))
+    return SectionHeader(ctx, copy["h_title"], copy["h_sub"], Button(ctx, copy["see_all"], "text"))
 
 
 @reg("SectionHeader", "long-title")
 def _(ctx, copy):
-    return SectionHeader(ctx, copy["h_long"], copy["h_sub"], Button(ctx, copy["see_all"], "text", trailing="Arrow"))
+    return SectionHeader(ctx, copy["h_long"], copy["h_sub"], Button(ctx, copy["see_all"], "text"))
 
 
 @reg("StudyFlowDivider", "default")
@@ -477,11 +519,22 @@ def _(ctx, copy):
 
 @reg("StudyFlowBackdrop", "sample")
 def _(ctx, copy):
-    return BackdropSample(ctx, copy["bd_title"], copy["bd_body"])
+    return BackdropSample(ctx, copy["bd_title"], copy["bd_body"], height=200)
 
 
+# ---------------------------------------------------------------------------------------------------------------
+# Registry
+# ---------------------------------------------------------------------------------------------------------------
 def build(ctx: Ctx, copy: dict, component: str, state: str) -> Specimen:
-    return BUILDERS[(component, state)](ctx, copy)
+    return BUILDERS[(component, state)](ctx, RecordingCopy(copy, ctx))
+
+
+def facts_of(component: str, state: str, theme: str = "dark", lang: str = "en") -> set:
+    """The parameters the Python builder of one specimen uses, as recorded while building it (no painting needed)."""
+    import samples
+    ctx = Ctx(theme, lang, 1.0)
+    build(ctx, samples.COPY[lang], component, state)
+    return set(ctx.facts)
 
 
 def check_registry_matches_manifest() -> None:

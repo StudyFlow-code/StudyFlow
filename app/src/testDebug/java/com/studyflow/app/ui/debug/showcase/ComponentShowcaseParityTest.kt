@@ -8,7 +8,9 @@ import org.junit.Test
 
 /**
  * Keeps the Compose showcase and the Python preview simulator describing the same thing: every
- * (component, state) in `tools/showcase/manifest.json` has a specimen in `Specimens`, and the other way round.
+ * (component, state) in `tools/showcase/manifest.json` has a specimen in `Specimens`, and the other way round
+ * (67 pairs, 16 components, pinned). This checks names and states only; the Python tests (`tools/showcase/parity.py`)
+ * additionally compare each specimen's parameters, read from the Kotlin source.
  * Pure JVM, no Compose runtime, no emulator. Lives in `testDebug` because the showcase is debug-only.
  */
 class ComponentShowcaseParityTest {
@@ -24,8 +26,17 @@ class ComponentShowcaseParityTest {
     }
 
     @Test
-    fun manifestListsAllSixteenComponents() {
-        assertEquals(16, manifestPairs().map { it.first }.distinct().size)
+    fun manifestListsAllSixteenComponentsAndSixtySevenStates() {
+        val pairs = manifestPairs()
+        assertEquals(16, pairs.map { it.first }.distinct().size)
+        assertEquals(67, pairs.size)
+        assertEquals("a (component, state) is listed twice", pairs.size, pairs.toSet().size)
+    }
+
+    @Test
+    fun theShowcaseHasExactlySixtySevenSpecimens() {
+        assertEquals(67, Specimens.size)
+        assertEquals(16, Specimens.map { it.component }.distinct().size)
     }
 
     @Test

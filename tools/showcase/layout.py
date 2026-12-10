@@ -37,6 +37,11 @@ class Ctx:
         self.cv: Optional[gfx.Canvas] = None
         self.coverage: set = set()   # {(component, state)} actually painted
         self.marks: dict = {}        # named rectangles painted, for layout tests: name -> (x, y, w, h)
+        self.facts: set = set()      # specimen parameters recorded while building, compared with the Kotlin source
+
+    def fact(self, kind: str, value) -> None:
+        """Records one parameter of the specimen being built ("flag:disabled", "num:0.62", ...); see kotlin_specimens.py."""
+        self.facts.add(f"{kind}:{value}")
 
     def st(self, role: str) -> textlib.Style:
         return textlib.style(self.script, role, self.font_scale)

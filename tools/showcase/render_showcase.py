@@ -65,6 +65,41 @@ def expected_files() -> dict:
     return out
 
 
+# The simulation label must be visible in every preview: this much of each labelled box has to be ink (pixels clearly
+# different from the box's background). Measured on the committed previews: at least 22 % for the pill and 12 % for the
+# notice paragraph; a box that was erased measures 0 %. The thresholds sit well below the measurements so that small
+# font-rendering differences between Pillow/FreeType versions cannot trip them.
+MIN_INK = {"pill": 0.08, "notice": 0.05}
+
+
+def ink_fraction(img: Image.Image, box, scale: float) -> float:
+    """Fraction of pixels in `box` (dp) that differ clearly from the box's most common color, i.e. text, border, fill."""
+    x, y, w, h = (round(v * scale) for v in box)
+    crop = img.convert("RGB").crop((x, y, x + w, y + h))
+    colors = crop.getcolors(maxcolors=max(w * h, 1))  # [(count, (r, g, b))]
+    if not colors:
+        return 0.0
+    total = sum(n for n, _ in colors)
+    background = max(colors)[1]
+    far = sum(n for n, c in colors if max(abs(c[i] - background[i]) for i in range(3)) > 48)
+    return far / total
+
+
+def label_problems(img: Image.Image, entry: dict) -> list:
+    """Why the simulation label is not visible in this image (empty list = it is)."""
+    out = []
+    boxes, scale = entry.get("notice_boxes") or {}, entry.get("scale", 1.0)
+    for name, minimum in MIN_INK.items():
+        if name == "notice" and entry["file"].startswith("components/"):
+            continue  # component boards carry the label pill only; every other file also has the full notice paragraph
+        box = boxes.get(name)
+        if box is None:
+            out.append(f"{entry['file']}: no recorded '{name}' label box")
+        elif ink_fraction(img, box, scale) < minimum:
+            out.append(f"{entry['file']}: the simulation label ('{name}') is not visible in the image")
+    return out
+
+
 def save(img: Image.Image, rel: str) -> dict:
     path = OUT_DIR / rel
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -89,9 +124,15 @@ def generate() -> None:
     entries = []
     descriptions = expected_files()
 
-    def add(rel, img):
+    def add(rel, img, scale):
         e = save(img, rel)
         e["description"] = descriptions[rel]
+        e["scale"] = scale
+        e["notice_boxes"] = {k: [round(v, 2) for v in box] for k, box in sheets.NOTICE_BOXES.items()}
+        problems = label_problems(img, e)
+        if problems:
+            raise RuntimeError("; ".join(problems))
+        sheets.NOTICE_BOXES.clear()
         entries.append(e)
         print(f"  {rel}  {img.width}x{img.height}")
 
@@ -99,25 +140,25 @@ def generate() -> None:
         for l in LANGS:
             img, ctx = sheets.render_sheet(t, l, SHEET_SCALE, digest)
             assert_full_coverage([ctx], f"sheet {t}/{l}")
-            add(f"sheet-{t}-{l}.png", img)
+            add(f"sheet-{t}-{l}.png", img, SHEET_SCALE)
     seen = set()
     for comp in specimens.load_manifest()["components"]:
         img, ctxs = sheets.render_component_board(comp["name"], BOARD_SCALE, digest)
         assert_full_coverage(ctxs, f"board {comp['name']}", {(comp["name"], s) for s in comp["states"]})
         n = sheets.component_numbers()[comp["name"]]
-        add(f"components/{n:02d}-{comp['name']}.png", img)
+        add(f"components/{n:02d}-{comp['name']}.png", img, BOARD_SCALE)
     for t in THEMES:
         cols = [(t, l, 1.0, sheets.language_label(l)) for l in LANGS]
         img, ctxs = sheets.render_columns("Language comparison", "STUDYFLOW · COMPONENT SHOWCASE · EN / FR / AR", t, cols, sheets.COMPARE_PAIRS,
                                           SHEET_SCALE, digest, "The same specimens in English, French and Arabic (right to left). " + sheets.SIM_NOTICE)
         assert_full_coverage(ctxs, f"compare {t}", set(sheets.COMPARE_PAIRS))
-        add(f"compare-{t}.png", img)
+        add(f"compare-{t}.png", img, SHEET_SCALE)
         img, ctxs = sheets.render_columns("Long text and edge cases", "STUDYFLOW · COMPONENT SHOWCASE · EDGE CASES", t, cols, sheets.edge_pairs(),
                                           SHEET_SCALE, digest, "Long labels, long values, long copy, tappable rows and out-of-range progress values, in three languages. " + sheets.SIM_NOTICE)
         assert_full_coverage(ctxs, f"edge {t}", set(sheets.edge_pairs()))
-        add(f"edge-cases-{t}.png", img)
+        add(f"edge-cases-{t}.png", img, SHEET_SCALE)
         img, _ = sheets.render_index(t, SHEET_SCALE, digest)
-        add(f"index-{t}.png", img)
+        add(f"index-{t}.png", img, SHEET_SCALE)
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     MANIFEST_OUT.write_text(json.dumps({
         "schema": SCHEMA,
@@ -157,6 +198,7 @@ def check() -> int:
                 with Image.open(path) as im:
                     if im.size != (e["width"], e["height"]):
                         problems.append(f"{rel} is {im.size}, previews.json says {(e['width'], e['height'])}")
+                    problems.extend(label_problems(im, e))
             except Exception as ex:  # noqa: BLE001
                 problems.append(f"{rel} is not a valid PNG: {ex}")
     for rel in listed:

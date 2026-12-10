@@ -16,6 +16,7 @@ sys.path.insert(0, str(HERE.parent))
 
 import gfx  # noqa: E402
 import layout  # noqa: E402
+import parity  # noqa: E402
 import render_showcase as rs  # noqa: E402
 import samples  # noqa: E402
 import specimens  # noqa: E402
@@ -77,11 +78,21 @@ class Manifest(unittest.TestCase):
         self.assertIn("default", states["StudyFlowHeroCard"])
         self.assertTrue(any("long" in s or "out-of-range" in s for c in states.values() for s in c))
 
-    def test_manifest_matches_the_kotlin_specimens(self):
-        """Every (component, state) of the manifest appears in the Kotlin showcase source, built from the same names."""
-        kotlin = (REPO / "app/src/debug/java/com/studyflow/app/ui/debug/showcase/ShowcaseSpecimens.kt").read_text(encoding="utf-8")
-        for comp in specimens.load_manifest()["components"]:
-            self.assertIn(f'"{comp["name"]}"', kotlin, comp["name"])
+    def test_manifest_has_exactly_sixty_seven_pairs(self):
+        pairs = parity.manifest_pairs()
+        self.assertEqual(len(pairs), 67)
+        self.assertEqual(len(set(pairs)), 67)
+
+    def test_kotlin_showcase_and_python_simulation_describe_the_same_specimens(self):
+        """Pairs (button loop expanded) and parameters, read from the real Kotlin source. See parity.py for what is compared."""
+        self.assertEqual(parity.problems(), [])
+
+    def test_the_kotlin_parser_really_extracts_something_for_every_specimen(self):
+        import kotlin_specimens
+        kotlin = kotlin_specimens.load()
+        self.assertEqual(len(kotlin), 67)
+        self.assertEqual({c for c, _ in kotlin}, set(EXPECTED_COMPONENTS))
+        self.assertEqual([k for k, facts in kotlin.items() if not facts], [], "a specimen without any parsed parameter")
 
 
 class Tokens(unittest.TestCase):
@@ -176,7 +187,39 @@ class GeneratedPreviews(unittest.TestCase):
     def test_committed_previews_are_fresh(self):
         self.assertEqual(rs.check(), 0, "previews missing or outdated: run python3 tools/showcase/render_showcase.py")
 
-    def test_previews_are_labelled_as_a_simulation(self):
+    def _entries(self):
+        return json.loads((rs.OUT_DIR / "previews.json").read_text(encoding="utf-8"))["files"]
+
+    def test_every_preview_shows_the_simulation_label_in_its_pixels(self):
+        """Looks at the committed PNGs themselves: ink where the label was painted (all 28 files, incl. the six sheets)."""
+        from PIL import Image
+        sheets_seen = 0
+        for e in self._entries():
+            with Image.open(rs.OUT_DIR / e["file"]) as im:
+                self.assertEqual(rs.label_problems(im, e), [], e["file"])
+            sheets_seen += e["file"].startswith("sheet-")
+        self.assertEqual(sheets_seen, 6)
+
+    def test_removing_the_label_from_the_image_is_detected(self):
+        from PIL import Image, ImageDraw
+        for e in [x for x in self._entries() if x["file"] in ("sheet-dark-en.png", "sheet-light-ar.png", "components/01-StudyFlowButton.png")]:
+            for name in ("pill", "notice"):
+                if name not in e["notice_boxes"]:
+                    continue
+                with Image.open(rs.OUT_DIR / e["file"]) as im:
+                    im = im.convert("RGB")
+                x, y, w, h = [round(v * e["scale"]) for v in e["notice_boxes"][name]]
+                ImageDraw.Draw(im).rectangle((x, y, x + w, y + h), fill=im.getpixel((x + 1, y + 1)))
+                problems = rs.label_problems(im, e)
+                self.assertTrue(any(f"'{name}'" in p for p in problems), (e["file"], name, problems))
+
+    def test_a_blank_image_or_missing_box_fails(self):
+        from PIL import Image
+        e = dict(self._entries()[0])
+        self.assertTrue(rs.label_problems(Image.new("RGB", (e["width"], e["height"]), (10, 10, 30)), e))
+        self.assertTrue(rs.label_problems(Image.new("RGB", (10, 10)), dict(e, notice_boxes={})))
+
+    def test_the_notice_text_constant_still_says_simulation(self):
         import sheets
         self.assertIn("simulation", sheets.SIM_NOTICE.lower())
         self.assertNotIn("screenshot of android", sheets.SIM_NOTICE.lower())

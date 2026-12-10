@@ -215,16 +215,39 @@ def paint_widget(ctx: Ctx, widget: W, x: float, y: float, w: float) -> float:
     return hh
 
 
+# Where the simulation label was actually painted, in dp, by the last header that was drawn: {"pill": (x, y, w, h),
+# "notice": (x, y, w, h)}. render_showcase.py stores it in previews.json so --check and the tests can look at the PNG's
+# pixels there, instead of trusting the SIM_NOTICE constant.
+NOTICE_BOXES: dict = {}
+
+
+class Marked(W):
+    """Paints its child and remembers where, under `name` in NOTICE_BOXES."""
+
+    def __init__(self, name: str, child: W):
+        self.name, self.child = name, child
+
+    def measure(self, max_w):
+        self._m = self.child.measure(max_w)
+        return self._m
+
+    def paint(self, x, y, w, h):
+        NOTICE_BOXES[self.name] = (x, y, self._m[0], self._m[1])
+        self.child.paint(x, y, w, h)
+
+
 def header_block(ctx: Ctx, width: float, title: str, kicker: str, pills: Sequence[Tuple[str, Optional[str], Optional[Tuple[str, float]]]],
                  description: Optional[str]) -> Tuple[W, float]:
     """Kicker, title, pills and the simulation notice. Returns (widget, height)."""
     c = ctx.c
     kick = Chrome(ctx, kicker, "micro", c["textTertiary"], weight=700, tracking=1.2)
     head = Chrome(ctx, title, "display", c["textPrimary"], tracking=-0.3)
-    pill_row = Row(ctx, [Pill(ctx, label, color, fill) for label, color, fill in pills], gap=10)
+    pill_row = Row(ctx, [Marked("pill", Pill(ctx, label, color, fill)) if label.startswith("SIMULATION") else Pill(ctx, label, color, fill)
+                         for label, color, fill in pills], gap=10)
     parts: List[Optional[W]] = [kick, Spacer(0, 6), head, Spacer(0, 14), pill_row]
     if description:
-        parts += [Spacer(0, 16), Chrome(ctx, description, "bodySecondary", c["textSecondary"])]
+        text = Chrome(ctx, description, "bodySecondary", c["textSecondary"])
+        parts += [Spacer(0, 16), Marked("notice", text) if "SIMULATION" in description else text]
     col = Column(ctx, parts, halign="start")
     w, h = col.measure(width)
     return col, h

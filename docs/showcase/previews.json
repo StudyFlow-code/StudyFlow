@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "kind": "SIMULATION: Python renderings, not Android screenshots",
-  "inputs_sha256": "3664fab39b63fe5c7825ebebda2f9c06df031fe0c930d393323e69067a2bce9c",
+  "inputs_sha256": "c6d2dfcd86117baaac90775545bd8c7517ca14a00727e2b1b00053a6aa7bb35d",
   "sheet_scale": 1.5,
   "board_scale": 1.25,
   "components": [
@@ -27,198 +27,522 @@
     {
       "file": "compare-dark.png",
       "width": 1908,
-      "height": 3693,
-      "bytes": 871531,
-      "description": "Side-by-side language comparison, dark"
+      "height": 3597,
+      "bytes": 825748,
+      "description": "Side-by-side language comparison, dark",
+      "scale": 1.5,
+      "notice_boxes": {
+        "pill": [
+          147.52,
+          132.0,
+          265.31,
+          26.0
+        ],
+        "notice": [
+          48.0,
+          174.0,
+          1166.96,
+          60.0
+        ]
+      }
     },
     {
       "file": "compare-light.png",
       "width": 1908,
-      "height": 3693,
-      "bytes": 752745,
-      "description": "Side-by-side language comparison, light"
+      "height": 3597,
+      "bytes": 713166,
+      "description": "Side-by-side language comparison, light",
+      "scale": 1.5,
+      "notice_boxes": {
+        "pill": [
+          151.1,
+          132.0,
+          265.31,
+          26.0
+        ],
+        "notice": [
+          48.0,
+          174.0,
+          1166.96,
+          60.0
+        ]
+      }
     },
     {
       "file": "components/01-StudyFlowButton.png",
       "width": 1590,
-      "height": 2700,
-      "bytes": 598917,
-      "description": "StudyFlowButton, all states, 2 themes x 3 languages"
+      "height": 2640,
+      "bytes": 597663,
+      "description": "StudyFlowButton, all states, 2 themes x 3 languages",
+      "scale": 1.25,
+      "notice_boxes": {
+        "pill": [
+          304.99,
+          132.0,
+          265.35,
+          26.0
+        ]
+      }
     },
     {
       "file": "components/02-StudyFlowHeroCard.png",
       "width": 1590,
-      "height": 2000,
-      "bytes": 575735,
-      "description": "StudyFlowHeroCard, all states, 2 themes x 3 languages"
+      "height": 1590,
+      "bytes": 416117,
+      "description": "StudyFlowHeroCard, all states, 2 themes x 3 languages",
+      "scale": 1.25,
+      "notice_boxes": {
+        "pill": [
+          299.58,
+          132.0,
+          265.35,
+          26.0
+        ]
+      }
     },
     {
       "file": "components/03-StudyFlowCard.png",
       "width": 1590,
-      "height": 2135,
-      "bytes": 458788,
-      "description": "StudyFlowCard, all states, 2 themes x 3 languages"
+      "height": 2120,
+      "bytes": 441992,
+      "description": "StudyFlowCard, all states, 2 themes x 3 languages",
+      "scale": 1.25,
+      "notice_boxes": {
+        "pill": [
+          299.75,
+          132.0,
+          265.35,
+          26.0
+        ]
+      }
     },
     {
       "file": "components/04-StudyFlowTextField.png",
       "width": 1590,
-      "height": 3440,
-      "bytes": 655407,
-      "description": "StudyFlowTextField, all states, 2 themes x 3 languages"
+      "height": 3310,
+      "bytes": 622358,
+      "description": "StudyFlowTextField, all states, 2 themes x 3 languages",
+      "scale": 1.25,
+      "notice_boxes": {
+        "pill": [
+          299.74,
+          132.0,
+          265.35,
+          26.0
+        ]
+      }
     },
     {
       "file": "components/05-SubjectChip.png",
       "width": 1590,
-      "height": 1660,
-      "bytes": 408091,
-      "description": "SubjectChip, all states, 2 themes x 3 languages"
+      "height": 1750,
+      "bytes": 407908,
+      "description": "SubjectChip, all states, 2 themes x 3 languages",
+      "scale": 1.25,
+      "notice_boxes": {
+        "pill": [
+          299.99,
+          132.0,
+          265.35,
+          26.0
+        ]
+      }
     },
     {
       "file": "components/06-StudyFlowProgressBar.png",
       "width": 1590,
       "height": 1360,
-      "bytes": 202606,
-      "description": "StudyFlowProgressBar, all states, 2 themes x 3 languages"
+      "bytes": 202930,
+      "description": "StudyFlowProgressBar, all states, 2 themes x 3 languages",
+      "scale": 1.25,
+      "notice_boxes": {
+        "pill": [
+          299.53,
+          132.0,
+          265.35,
+          26.0
+        ]
+      }
     },
     {
       "file": "components/07-StudyFlowProgressRing.png",
       "width": 1590,
       "height": 1270,
-      "bytes": 272836,
-      "description": "StudyFlowProgressRing, all states, 2 themes x 3 languages"
+      "bytes": 272693,
+      "description": "StudyFlowProgressRing, all states, 2 themes x 3 languages",
+      "scale": 1.25,
+      "notice_boxes": {
+        "pill": [
+          299.75,
+          132.0,
+          265.35,
+          26.0
+        ]
+      }
     },
     {
       "file": "components/08-StudyFlowProgressCard.png",
       "width": 1590,
-      "height": 2200,
-      "bytes": 425312,
-      "description": "StudyFlowProgressCard, all states, 2 themes x 3 languages"
+      "height": 2125,
+      "bytes": 395669,
+      "description": "StudyFlowProgressCard, all states, 2 themes x 3 languages",
+      "scale": 1.25,
+      "notice_boxes": {
+        "pill": [
+          299.75,
+          132.0,
+          265.35,
+          26.0
+        ]
+      }
     },
     {
       "file": "components/09-StudyFlowLoadingIndicator.png",
       "width": 1590,
       "height": 790,
-      "bytes": 149204,
-      "description": "StudyFlowLoadingIndicator, all states, 2 themes x 3 languages"
+      "bytes": 148948,
+      "description": "StudyFlowLoadingIndicator, all states, 2 themes x 3 languages",
+      "scale": 1.25,
+      "notice_boxes": {
+        "pill": [
+          299.58,
+          132.0,
+          265.35,
+          26.0
+        ]
+      }
     },
     {
       "file": "components/10-StudyFlowEmptyState.png",
       "width": 1590,
-      "height": 3065,
-      "bytes": 532237,
-      "description": "StudyFlowEmptyState, all states, 2 themes x 3 languages"
+      "height": 3275,
+      "bytes": 558574,
+      "description": "StudyFlowEmptyState, all states, 2 themes x 3 languages",
+      "scale": 1.25,
+      "notice_boxes": {
+        "pill": [
+          299.39,
+          132.0,
+          265.35,
+          26.0
+        ]
+      }
     },
     {
       "file": "components/11-StudyFlowEmptyIllustration.png",
       "width": 1590,
       "height": 1010,
-      "bytes": 145427,
-      "description": "StudyFlowEmptyIllustration, all states, 2 themes x 3 languages"
+      "bytes": 145205,
+      "description": "StudyFlowEmptyIllustration, all states, 2 themes x 3 languages",
+      "scale": 1.25,
+      "notice_boxes": {
+        "pill": [
+          297.59,
+          132.0,
+          265.35,
+          26.0
+        ]
+      }
     },
     {
       "file": "components/12-StudyFlowIcon.png",
       "width": 1590,
-      "height": 1675,
-      "bytes": 330638,
-      "description": "StudyFlowIcon, all states, 2 themes x 3 languages"
+      "height": 1715,
+      "bytes": 335150,
+      "description": "StudyFlowIcon, all states, 2 themes x 3 languages",
+      "scale": 1.25,
+      "notice_boxes": {
+        "pill": [
+          299.39,
+          132.0,
+          265.35,
+          26.0
+        ]
+      }
     },
     {
       "file": "components/13-StudyFlowIconTile.png",
       "width": 1590,
-      "height": 1150,
-      "bytes": 215011,
-      "description": "StudyFlowIconTile, all states, 2 themes x 3 languages"
+      "height": 1020,
+      "bytes": 176742,
+      "description": "StudyFlowIconTile, all states, 2 themes x 3 languages",
+      "scale": 1.25,
+      "notice_boxes": {
+        "pill": [
+          299.39,
+          132.0,
+          265.35,
+          26.0
+        ]
+      }
     },
     {
       "file": "components/14-SectionHeader.png",
       "width": 1590,
-      "height": 1600,
-      "bytes": 300663,
-      "description": "SectionHeader, all states, 2 themes x 3 languages"
+      "height": 1525,
+      "bytes": 294592,
+      "description": "SectionHeader, all states, 2 themes x 3 languages",
+      "scale": 1.25,
+      "notice_boxes": {
+        "pill": [
+          299.75,
+          132.0,
+          265.35,
+          26.0
+        ]
+      }
     },
     {
       "file": "components/15-StudyFlowDivider.png",
       "width": 1590,
       "height": 1580,
-      "bytes": 302602,
-      "description": "StudyFlowDivider, all states, 2 themes x 3 languages"
+      "bytes": 298429,
+      "description": "StudyFlowDivider, all states, 2 themes x 3 languages",
+      "scale": 1.25,
+      "notice_boxes": {
+        "pill": [
+          299.58,
+          132.0,
+          265.35,
+          26.0
+        ]
+      }
     },
     {
       "file": "components/16-StudyFlowBackdrop.png",
       "width": 1590,
-      "height": 1115,
-      "bytes": 204051,
-      "description": "StudyFlowBackdrop, all states, 2 themes x 3 languages"
+      "height": 1140,
+      "bytes": 206840,
+      "description": "StudyFlowBackdrop, all states, 2 themes x 3 languages",
+      "scale": 1.25,
+      "notice_boxes": {
+        "pill": [
+          297.59,
+          132.0,
+          265.35,
+          26.0
+        ]
+      }
     },
     {
       "file": "edge-cases-dark.png",
       "width": 1908,
-      "height": 3009,
-      "bytes": 857352,
-      "description": "Long text and edge cases, dark, en/fr/ar"
+      "height": 2934,
+      "bytes": 791095,
+      "description": "Long text and edge cases, dark, en/fr/ar",
+      "scale": 1.5,
+      "notice_boxes": {
+        "pill": [
+          147.52,
+          132.0,
+          265.31,
+          26.0
+        ],
+        "notice": [
+          48.0,
+          174.0,
+          1175.64,
+          60.0
+        ]
+      }
     },
     {
       "file": "edge-cases-light.png",
       "width": 1908,
-      "height": 3009,
-      "bytes": 702970,
-      "description": "Long text and edge cases, light, en/fr/ar"
+      "height": 2934,
+      "bytes": 641700,
+      "description": "Long text and edge cases, light, en/fr/ar",
+      "scale": 1.5,
+      "notice_boxes": {
+        "pill": [
+          151.1,
+          132.0,
+          265.31,
+          26.0
+        ],
+        "notice": [
+          48.0,
+          174.0,
+          1175.64,
+          60.0
+        ]
+      }
     },
     {
       "file": "index-dark.png",
       "width": 1908,
       "height": 2796,
-      "bytes": 553278,
-      "description": "Index and legend, dark"
+      "bytes": 553133,
+      "description": "Index and legend, dark",
+      "scale": 1.5,
+      "notice_boxes": {
+        "pill": [
+          335.39,
+          132.0,
+          265.31,
+          26.0
+        ],
+        "notice": [
+          48.0,
+          174.0,
+          1166.81,
+          80.0
+        ]
+      }
     },
     {
       "file": "index-light.png",
       "width": 1908,
       "height": 2796,
-      "bytes": 465602,
-      "description": "Index and legend, light"
+      "bytes": 465541,
+      "description": "Index and legend, light",
+      "scale": 1.5,
+      "notice_boxes": {
+        "pill": [
+          338.96,
+          132.0,
+          265.31,
+          26.0
+        ],
+        "notice": [
+          48.0,
+          174.0,
+          1166.81,
+          80.0
+        ]
+      }
     },
     {
       "file": "sheet-dark-ar.png",
       "width": 1908,
-      "height": 7590,
-      "bytes": 1429682,
-      "description": "Complete showcase sheet, dark, ar"
+      "height": 7443,
+      "bytes": 1387517,
+      "description": "Complete showcase sheet, dark, ar",
+      "scale": 1.5,
+      "notice_boxes": {
+        "pill": [
+          435.85,
+          132.0,
+          265.31,
+          26.0
+        ],
+        "notice": [
+          48.0,
+          174.0,
+          1175.62,
+          40.0
+        ]
+      }
     },
     {
       "file": "sheet-dark-en.png",
       "width": 1908,
-      "height": 7458,
-      "bytes": 1409468,
-      "description": "Complete showcase sheet, dark, en"
+      "height": 7281,
+      "bytes": 1363199,
+      "description": "Complete showcase sheet, dark, en",
+      "scale": 1.5,
+      "notice_boxes": {
+        "pill": [
+          440.35,
+          132.0,
+          265.31,
+          26.0
+        ],
+        "notice": [
+          48.0,
+          174.0,
+          1175.62,
+          40.0
+        ]
+      }
     },
     {
       "file": "sheet-dark-fr.png",
       "width": 1908,
-      "height": 7566,
-      "bytes": 1459077,
-      "description": "Complete showcase sheet, dark, fr"
+      "height": 7311,
+      "bytes": 1408129,
+      "description": "Complete showcase sheet, dark, fr",
+      "scale": 1.5,
+      "notice_boxes": {
+        "pill": [
+          437.34,
+          132.0,
+          265.31,
+          26.0
+        ],
+        "notice": [
+          48.0,
+          174.0,
+          1175.62,
+          40.0
+        ]
+      }
     },
     {
       "file": "sheet-light-ar.png",
       "width": 1908,
-      "height": 7590,
-      "bytes": 1285957,
-      "description": "Complete showcase sheet, light, ar"
+      "height": 7443,
+      "bytes": 1249995,
+      "description": "Complete showcase sheet, light, ar",
+      "scale": 1.5,
+      "notice_boxes": {
+        "pill": [
+          439.43,
+          132.0,
+          265.31,
+          26.0
+        ],
+        "notice": [
+          48.0,
+          174.0,
+          1175.62,
+          40.0
+        ]
+      }
     },
     {
       "file": "sheet-light-en.png",
       "width": 1908,
-      "height": 7458,
-      "bytes": 1244853,
-      "description": "Complete showcase sheet, light, en"
+      "height": 7281,
+      "bytes": 1209066,
+      "description": "Complete showcase sheet, light, en",
+      "scale": 1.5,
+      "notice_boxes": {
+        "pill": [
+          443.92,
+          132.0,
+          265.31,
+          26.0
+        ],
+        "notice": [
+          48.0,
+          174.0,
+          1175.62,
+          40.0
+        ]
+      }
     },
     {
       "file": "sheet-light-fr.png",
       "width": 1908,
-      "height": 7566,
-      "bytes": 1286098,
-      "description": "Complete showcase sheet, light, fr"
+      "height": 7311,
+      "bytes": 1243674,
+      "description": "Complete showcase sheet, light, fr",
+      "scale": 1.5,
+      "notice_boxes": {
+        "pill": [
+          440.92,
+          132.0,
+          265.31,
+          26.0
+        ],
+        "notice": [
+          48.0,
+          174.0,
+          1175.62,
+          40.0
+        ]
+      }
     }
   ]
 }

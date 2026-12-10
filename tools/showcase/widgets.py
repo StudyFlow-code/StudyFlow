@@ -18,6 +18,11 @@ TRANSPARENT = None
 # ---------------------------------------------------------------------------------------------------------------
 # Decisions from ComponentSpecs.kt
 # ---------------------------------------------------------------------------------------------------------------
+def _num(x: float) -> str:
+    """Same spelling as kotlin_specimens._num, so recorded and parsed numbers compare equal."""
+    return "nan" if math.isnan(x) else repr(round(float(x), 6))
+
+
 def progress_fraction(value: float) -> float:
     return 0.0 if value != value else min(1.0, max(0.0, value))
 
@@ -131,6 +136,10 @@ class Button(W):
     def __init__(self, ctx: Ctx, text: str, variant: str = "primary", enabled: bool = True, loading: bool = False,
                  leading: Optional[str] = None, trailing: Optional[str] = None, full: bool = False):
         self.ctx, self.variant, self.enabled, self.loading, self.full = ctx, variant, enabled, loading, full
+        ctx.fact("flag", f"variant:{variant}")
+        for name, on in (("disabled", not enabled), ("loading", loading), ("fullWidth", full)):
+            if on:
+                ctx.fact("flag", name)
         self.spec = button_spec(ctx, variant, enabled)
         content = self.spec["content"]
         lead = Dots(ctx, ctx.sz["LoadingDotSmall"], content) if loading else (Icon(ctx, leading, content) if leading else None)
@@ -176,6 +185,8 @@ class Surface(W):
 
     def __init__(self, ctx: Ctx, child: W, kind: str = "ordinary", padding: Optional[float] = None, min_height: float = 0):
         self.ctx, self.child, self.kind, self.min_height = ctx, child, kind, min_height
+        if kind == "quiet":
+            ctx.fact("flag", "quiet")
         self.padding = padding if padding is not None else (ctx.sp["lg"] if kind == "hero" else ctx.sp["md"])
         self.spec = card_spec(ctx, kind)
 
@@ -214,6 +225,8 @@ class Surface(W):
 class IconTile(W):
     def __init__(self, ctx: Ctx, glyph: str, tint: Optional[str] = None, large: bool = False):
         self.ctx, self.glyph, self.large = ctx, glyph, large
+        if large:
+            ctx.fact("flag", "large")
         self.tint = tint or ctx.c["primary"]
 
     def measure(self, max_w):
@@ -282,6 +295,10 @@ class Field(W):
                  error: Optional[str] = None, enabled: bool = True, focused: bool = False, leading: Optional[str] = None,
                  clearable: bool = False, single_line: bool = True):
         self.ctx, self.value, self.focused, self.enabled = ctx, value, focused, enabled
+        for name, on in (("disabled", not enabled), ("focused", focused), ("error", error is not None),
+                         ("clearable", clearable), ("multiLine", not single_line)):
+            if on:
+                ctx.fact("flag", name)
         self.spec = field_spec(ctx, focused, error is not None, enabled)
         s, sp = self.spec, ctx.sp
         self.label = Text(ctx, label, "label", s["label"])
@@ -355,6 +372,9 @@ class Field(W):
 class Chip(W):
     def __init__(self, ctx: Ctx, label: str, subject_color: str, selected: bool = False, enabled: bool = True, clickable: bool = True):
         self.ctx, self.selected, self.enabled, self.clickable = ctx, selected, enabled, clickable
+        for name, on in (("selected", selected), ("disabled", not enabled), ("static", not clickable)):
+            if on:
+                ctx.fact("flag", name)
         self.spec = chip_spec(ctx, selected, enabled)
         content = self.spec["content"]
         dot = ctx.sz["ChipDot"]
@@ -389,6 +409,7 @@ class Chip(W):
 class Bar(W):
     def __init__(self, ctx: Ctx, progress: float, color: Optional[str] = None):
         self.ctx, self.progress, self.color = ctx, progress, color
+        ctx.fact("num", _num(progress))
 
     def measure(self, max_w):
         return (max_w if max_w < INF else 200), self.ctx.sz["ProgressBarHeight"]
@@ -415,6 +436,7 @@ class Bar(W):
 class Ring(W):
     def __init__(self, ctx: Ctx, progress: float, center: Optional[W] = None):
         self.ctx, self.progress, self.center = ctx, progress, center
+        ctx.fact("num", _num(progress))
 
     def measure(self, max_w):
         n = self.ctx.sz["RingSize"]
@@ -447,6 +469,8 @@ class ProgressCard(W):
                  icon: Optional[str] = None, tappable: bool = False):
         c, sp = ctx.c, ctx.sp
         tint = accent or c["primary"]
+        if tappable:
+            ctx.fact("flag", "tappable")
         pct = Text(ctx, f"{progress_percent(progress)}%", "numberMedium", c["textPrimary"], rtl=False, no_wrap=True)
         head = Row(ctx, [IconTile(ctx, icon, tint) if icon else None,
                          Column(ctx, [Text(ctx, title, "sectionHeading", c["textPrimary"]),
@@ -512,6 +536,7 @@ class Illustration(W):
 
     def __init__(self, ctx: Ctx):
         self.ctx = ctx
+        ctx.fact("flag", "illustration")
 
     def measure(self, max_w):
         n = self.ctx.sz["IllustrationSize"]

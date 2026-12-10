@@ -19,6 +19,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.studyflow.app.ui.components.ButtonVariant
 import com.studyflow.app.ui.components.ComponentSizes
@@ -96,8 +97,8 @@ internal val Specimens: List<Specimen> = buildList {
     }
 
     // ---- Cards ------------------------------------------------------------------------------------------
-    entry("cards", "StudyFlowHeroCard", "default") { c -> HeroBody(c, long = false) }
-    entry("cards", "StudyFlowHeroCard", "long-content") { c -> HeroBody(c, long = true) }
+    entry("cards", "StudyFlowHeroCard", "default") { c -> HeroBody(c, c["hero_next"]) }
+    entry("cards", "StudyFlowHeroCard", "long-content") { c -> HeroBody(c, c["long_card"]) }
     entry("cards", "StudyFlowCard", "ordinary") { c -> CardBody(c, c["card_title"], c["card_body"], quiet = false) }
     entry("cards", "StudyFlowCard", "quiet") { c -> CardBody(c, c["quiet_title"], c["quiet_body"], quiet = true) }
     entry("cards", "StudyFlowCard", "tappable") { c ->
@@ -249,9 +250,10 @@ internal val Specimens: List<Specimen> = buildList {
     }
     entry("icons", "StudyFlowIconTile", "subject-tints") {
         Row(horizontalArrangement = Arrangement.spacedBy(StudyFlowTheme.spacing.sm)) {
-            listOf(StudyFlowGlyph.Book, StudyFlowGlyph.Trending, StudyFlowGlyph.Achieve, StudyFlowGlyph.Plan).forEachIndexed { i, g ->
-                StudyFlowIconTile(tint = subject(i)) { StudyFlowIcon(g, tint = subject(i)) }
-            }
+            StudyFlowIconTile(tint = subject(0)) { StudyFlowIcon(StudyFlowGlyph.Book, tint = subject(0)) }
+            StudyFlowIconTile(tint = subject(1)) { StudyFlowIcon(StudyFlowGlyph.Trending, tint = subject(1)) }
+            StudyFlowIconTile(tint = subject(2)) { StudyFlowIcon(StudyFlowGlyph.Achieve, tint = subject(2)) }
+            StudyFlowIconTile(tint = subject(3)) { StudyFlowIcon(StudyFlowGlyph.Plan, tint = subject(3)) }
         }
     }
 
@@ -264,8 +266,10 @@ internal val Specimens: List<Specimen> = buildList {
     entry("structure", "SectionHeader", "long-title") { c ->
         SectionHeader(c["h_long"], Modifier.fillMaxWidth(), subtitle = c["h_sub"], action = { StudyFlowButton(c["see_all"], noop, variant = ButtonVariant.Text) })
     }
-    entry("structure", "StudyFlowDivider", "default") { c -> Rows(c, inset = false) }
-    entry("structure", "StudyFlowDivider", "start-inset") { c -> Rows(c, inset = true) }
+    entry("structure", "StudyFlowDivider", "default") { c -> Rows(c, startInset = ComponentSizes.NoInset) }
+    entry("structure", "StudyFlowDivider", "start-inset") { c ->
+        Rows(c, startInset = ComponentSizes.IconTile + StudyFlowTheme.spacing.sm)
+    }
     entry("structure", "StudyFlowBackdrop", "sample") { c ->
         StudyFlowBackdrop(Modifier.fillMaxWidth().height(BACKDROP_SAMPLE_HEIGHT)) {
             Column(Modifier.padding(StudyFlowTheme.spacing.lg)) {
@@ -279,13 +283,13 @@ internal val Specimens: List<Specimen> = buildList {
 private val BACKDROP_SAMPLE_HEIGHT = 200.dp
 
 @Composable
-private fun HeroBody(c: ShowcaseCopy, long: Boolean) {
+private fun HeroBody(c: ShowcaseCopy, body: String) {
     val colors = StudyFlowTheme.colors
     val type = StudyFlowTheme.typography
     StudyFlowHeroCard(Modifier.fillMaxWidth()) {
         Text(c["hero_label"], style = type.label, color = colors.textSecondary)
         Text(c["hero_title"], style = type.numberLarge, color = colors.textPrimary)
-        Text(if (long) c["long_card"] else c["hero_next"], style = type.bodySecondary, color = colors.textSecondary)
+        Text(body, style = type.bodySecondary, color = colors.textSecondary)
     }
 }
 
@@ -306,7 +310,7 @@ private fun AllChips(c: ShowcaseCopy) {
         horizontalArrangement = Arrangement.spacedBy(StudyFlowTheme.spacing.xs),
         verticalArrangement = Arrangement.spacedBy(StudyFlowTheme.spacing.xs),
     ) {
-        c.subjects.forEachIndexed { i, name -> SubjectChip(name, subject(i), selected = i % 2 == 0, onClick = noop) }
+        c.subjects.forEachIndexed { i, name -> SubjectChip(name, subject(i), onClick = noop) }
     }
 }
 
@@ -322,16 +326,20 @@ private fun GlyphGrid() {
 }
 
 @Composable
-private fun Rows(c: ShowcaseCopy, inset: Boolean) {
-    val spacing = StudyFlowTheme.spacing
-    val startInset = if (inset) ComponentSizes.IconTile + spacing.sm else ComponentSizes.NoInset
-    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(spacing.sm)) {
-        listOf("row1" to StudyFlowGlyph.Book, "row2" to StudyFlowGlyph.Focus, "row3" to StudyFlowGlyph.Document).forEachIndexed { i, (key, glyph) ->
-            Row(horizontalArrangement = Arrangement.spacedBy(spacing.sm)) {
-                StudyFlowIconTile(tint = subject(i)) { StudyFlowIcon(glyph, tint = subject(i)) }
-                Text(c[key], style = StudyFlowTheme.typography.body, color = StudyFlowTheme.colors.textPrimary)
-            }
-            if (i < 2) StudyFlowDivider(startInset = startInset)
-        }
+private fun Rows(c: ShowcaseCopy, startInset: Dp) {
+    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(StudyFlowTheme.spacing.sm)) {
+        ListRow(c["row1"], StudyFlowGlyph.Book, 0)
+        StudyFlowDivider(startInset = startInset)
+        ListRow(c["row2"], StudyFlowGlyph.Focus, 1)
+        StudyFlowDivider(startInset = startInset)
+        ListRow(c["row3"], StudyFlowGlyph.Document, 2)
+    }
+}
+
+@Composable
+private fun ListRow(text: String, glyph: StudyFlowGlyph, subjectIndex: Int) {
+    Row(horizontalArrangement = Arrangement.spacedBy(StudyFlowTheme.spacing.sm)) {
+        StudyFlowIconTile(tint = subject(subjectIndex)) { StudyFlowIcon(glyph, tint = subject(subjectIndex)) }
+        Text(text, style = StudyFlowTheme.typography.body, color = StudyFlowTheme.colors.textPrimary)
     }
 }
