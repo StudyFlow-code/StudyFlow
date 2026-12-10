@@ -29,6 +29,7 @@ import com.studyflow.app.ui.theme.StudyFlowTheme
 @Composable
 internal fun DebugLanguagePanel(
     repository: LanguageRepository,
+    onOpenShowcase: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val colors = StudyFlowTheme.colors
@@ -61,6 +62,10 @@ internal fun DebugLanguagePanel(
                 onClick = { repository.chooseLanguage(null) },
                 border = BorderStroke(StudyFlowTheme.elevation.hairline, colors.outline),
             ) { Text("Follow device") }
+            OutlinedButton(
+                onClick = onOpenShowcase,
+                border = BorderStroke(StudyFlowTheme.elevation.hairline, colors.outline),
+            ) { Text("Component showcase") }
         }
     }
 }

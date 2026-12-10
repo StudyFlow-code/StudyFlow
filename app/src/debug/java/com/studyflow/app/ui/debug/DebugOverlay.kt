@@ -1,8 +1,17 @@
 package com.studyflow.app.ui.debug
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import com.studyflow.app.domain.repository.LanguageRepository
+import com.studyflow.app.ui.debug.showcase.ComponentShowcase
+import com.studyflow.app.ui.theme.StudyFlowTheme
 
 /**
  * Debug builds: tools drawn on top of the app. Release builds get an empty version of this function
@@ -13,5 +22,16 @@ fun DebugOverlay(
     languageRepository: LanguageRepository,
     modifier: Modifier = Modifier,
 ) {
-    DebugLanguagePanel(repository = languageRepository, modifier = modifier)
+    var showcaseOpen by rememberSaveable { mutableStateOf(false) }
+    if (showcaseOpen) {
+        Box(Modifier.fillMaxSize().background(StudyFlowTheme.colors.background)) {
+            ComponentShowcase(onClose = { showcaseOpen = false })
+        }
+    } else {
+        DebugLanguagePanel(
+            repository = languageRepository,
+            onOpenShowcase = { showcaseOpen = true },
+            modifier = modifier,
+        )
+    }
 }

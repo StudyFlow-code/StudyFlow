@@ -1,0 +1,224 @@
+{
+  "schema": 1,
+  "kind": "SIMULATION: Python renderings, not Android screenshots",
+  "inputs_sha256": "3664fab39b63fe5c7825ebebda2f9c06df031fe0c930d393323e69067a2bce9c",
+  "sheet_scale": 1.5,
+  "board_scale": 1.25,
+  "components": [
+    "StudyFlowButton",
+    "StudyFlowHeroCard",
+    "StudyFlowCard",
+    "StudyFlowTextField",
+    "SubjectChip",
+    "StudyFlowProgressBar",
+    "StudyFlowProgressRing",
+    "StudyFlowProgressCard",
+    "StudyFlowLoadingIndicator",
+    "StudyFlowEmptyState",
+    "StudyFlowEmptyIllustration",
+    "StudyFlowIcon",
+    "StudyFlowIconTile",
+    "SectionHeader",
+    "StudyFlowDivider",
+    "StudyFlowBackdrop"
+  ],
+  "state_count": 67,
+  "files": [
+    {
+      "file": "compare-dark.png",
+      "width": 1908,
+      "height": 3693,
+      "bytes": 871531,
+      "description": "Side-by-side language comparison, dark"
+    },
+    {
+      "file": "compare-light.png",
+      "width": 1908,
+      "height": 3693,
+      "bytes": 752745,
+      "description": "Side-by-side language comparison, light"
+    },
+    {
+      "file": "components/01-StudyFlowButton.png",
+      "width": 1590,
+      "height": 2700,
+      "bytes": 598917,
+      "description": "StudyFlowButton, all states, 2 themes x 3 languages"
+    },
+    {
+      "file": "components/02-StudyFlowHeroCard.png",
+      "width": 1590,
+      "height": 2000,
+      "bytes": 575735,
+      "description": "StudyFlowHeroCard, all states, 2 themes x 3 languages"
+    },
+    {
+      "file": "components/03-StudyFlowCard.png",
+      "width": 1590,
+      "height": 2135,
+      "bytes": 458788,
+      "description": "StudyFlowCard, all states, 2 themes x 3 languages"
+    },
+    {
+      "file": "components/04-StudyFlowTextField.png",
+      "width": 1590,
+      "height": 3440,
+      "bytes": 655407,
+      "description": "StudyFlowTextField, all states, 2 themes x 3 languages"
+    },
+    {
+      "file": "components/05-SubjectChip.png",
+      "width": 1590,
+      "height": 1660,
+      "bytes": 408091,
+      "description": "SubjectChip, all states, 2 themes x 3 languages"
+    },
+    {
+      "file": "components/06-StudyFlowProgressBar.png",
+      "width": 1590,
+      "height": 1360,
+      "bytes": 202606,
+      "description": "StudyFlowProgressBar, all states, 2 themes x 3 languages"
+    },
+    {
+      "file": "components/07-StudyFlowProgressRing.png",
+      "width": 1590,
+      "height": 1270,
+      "bytes": 272836,
+      "description": "StudyFlowProgressRing, all states, 2 themes x 3 languages"
+    },
+    {
+      "file": "components/08-StudyFlowProgressCard.png",
+      "width": 1590,
+      "height": 2200,
+      "bytes": 425312,
+      "description": "StudyFlowProgressCard, all states, 2 themes x 3 languages"
+    },
+    {
+      "file": "components/09-StudyFlowLoadingIndicator.png",
+      "width": 1590,
+      "height": 790,
+      "bytes": 149204,
+      "description": "StudyFlowLoadingIndicator, all states, 2 themes x 3 languages"
+    },
+    {
+      "file": "components/10-StudyFlowEmptyState.png",
+      "width": 1590,
+      "height": 3065,
+      "bytes": 532237,
+      "description": "StudyFlowEmptyState, all states, 2 themes x 3 languages"
+    },
+    {
+      "file": "components/11-StudyFlowEmptyIllustration.png",
+      "width": 1590,
+      "height": 1010,
+      "bytes": 145427,
+      "description": "StudyFlowEmptyIllustration, all states, 2 themes x 3 languages"
+    },
+    {
+      "file": "components/12-StudyFlowIcon.png",
+      "width": 1590,
+      "height": 1675,
+      "bytes": 330638,
+      "description": "StudyFlowIcon, all states, 2 themes x 3 languages"
+    },
+    {
+      "file": "components/13-StudyFlowIconTile.png",
+      "width": 1590,
+      "height": 1150,
+      "bytes": 215011,
+      "description": "StudyFlowIconTile, all states, 2 themes x 3 languages"
+    },
+    {
+      "file": "components/14-SectionHeader.png",
+      "width": 1590,
+      "height": 1600,
+      "bytes": 300663,
+      "description": "SectionHeader, all states, 2 themes x 3 languages"
+    },
+    {
+      "file": "components/15-StudyFlowDivider.png",
+      "width": 1590,
+      "height": 1580,
+      "bytes": 302602,
+      "description": "StudyFlowDivider, all states, 2 themes x 3 languages"
+    },
+    {
+      "file": "components/16-StudyFlowBackdrop.png",
+      "width": 1590,
+      "height": 1115,
+      "bytes": 204051,
+      "description": "StudyFlowBackdrop, all states, 2 themes x 3 languages"
+    },
+    {
+      "file": "edge-cases-dark.png",
+      "width": 1908,
+      "height": 3009,
+      "bytes": 857352,
+      "description": "Long text and edge cases, dark, en/fr/ar"
+    },
+    {
+      "file": "edge-cases-light.png",
+      "width": 1908,
+      "height": 3009,
+      "bytes": 702970,
+      "description": "Long text and edge cases, light, en/fr/ar"
+    },
+    {
+      "file": "index-dark.png",
+      "width": 1908,
+      "height": 2796,
+      "bytes": 553278,
+      "description": "Index and legend, dark"
+    },
+    {
+      "file": "index-light.png",
+      "width": 1908,
+      "height": 2796,
+      "bytes": 465602,
+      "description": "Index and legend, light"
+    },
+    {
+      "file": "sheet-dark-ar.png",
+      "width": 1908,
+      "height": 7590,
+      "bytes": 1429682,
+      "description": "Complete showcase sheet, dark, ar"
+    },
+    {
+      "file": "sheet-dark-en.png",
+      "width": 1908,
+      "height": 7458,
+      "bytes": 1409468,
+      "description": "Complete showcase sheet, dark, en"
+    },
+    {
+      "file": "sheet-dark-fr.png",
+      "width": 1908,
+      "height": 7566,
+      "bytes": 1459077,
+      "description": "Complete showcase sheet, dark, fr"
+    },
+    {
+      "file": "sheet-light-ar.png",
+      "width": 1908,
+      "height": 7590,
+      "bytes": 1285957,
+      "description": "Complete showcase sheet, light, ar"
+    },
+    {
+      "file": "sheet-light-en.png",
+      "width": 1908,
+      "height": 7458,
+      "bytes": 1244853,
+      "description": "Complete showcase sheet, light, en"
+    },
+    {
+      "file": "sheet-light-fr.png",
+      "width": 1908,
+      "height": 7566,
+      "bytes": 1286098,
+      "description": "Complete showcase sheet, light, fr"
+    }
+  ]
+}

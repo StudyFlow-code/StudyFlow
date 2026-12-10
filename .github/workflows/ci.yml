@@ -108,6 +108,17 @@ jobs:
         shell: bash
         run: python3 tools/icons/generate_lucide_icons.py --check | tee -a "$GITHUB_STEP_SUMMARY"
 
+      # The component showcase previews are a Pillow simulation (not an Android run). This checks that the
+      # simulator's tests pass and that the committed PNGs match the design sources, fonts, tool and manifest.
+      # Pillow needs Raqm + FriBiDi for correct right-to-left Arabic; the step fails loudly if they are missing.
+      - name: Verify component showcase previews
+        shell: bash
+        run: |
+          sudo apt-get install -y --no-install-recommends libfribidi0 libraqm0 >/dev/null 2>&1 || true
+          python3 -m pip install --quiet "pillow>=11,<14" || python3 -m pip install --quiet --break-system-packages "pillow>=11,<14"
+          python3 -I -m unittest discover -s tools/showcase/tests -v 2>&1 | tee showcase-tests.log
+          python3 -I tools/showcase/render_showcase.py --check | tee -a "$GITHUB_STEP_SUMMARY"
+
       # Asks aapt2 what the built APKs really contain: an adaptive icon with background, foreground and
       # monochrome layers resolving to the expected drawables.
       - name: Verify launcher icon packaging
