@@ -116,8 +116,8 @@ jobs:
         run: |
           sudo apt-get install -y --no-install-recommends libfribidi0 libraqm0 >/dev/null 2>&1 || true
           python3 -m pip install --quiet "pillow>=11,<14" || python3 -m pip install --quiet --break-system-packages "pillow>=11,<14"
-          python3 -I -m unittest discover -s tools/showcase/tests -v 2>&1 | tee showcase-tests.log
-          python3 -I tools/showcase/render_showcase.py --check | tee -a "$GITHUB_STEP_SUMMARY"
+          python3 -m unittest discover -s tools/showcase/tests -v 2>&1 | tee showcase-tests.log
+          python3 tools/showcase/render_showcase.py --check | tee -a "$GITHUB_STEP_SUMMARY"
 
       # Asks aapt2 what the built APKs really contain: an adaptive icon with background, foreground and
       # monochrome layers resolving to the expected drawables.
