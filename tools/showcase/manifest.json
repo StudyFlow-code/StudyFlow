@@ -1,0 +1,57 @@
+{
+  "_comment": "Single list of what the component showcase must contain. The debug Kotlin showcase (Specimen(component, state)), the Python simulation, the tests and docs/component-showcase.md are all checked against it. To add a component or state, edit this file, the Kotlin showcase and the Python renderer together (see docs/component-showcase.md).",
+  "version": 1,
+  "sections": [
+    {"id": "buttons", "title": "Buttons"},
+    {"id": "cards", "title": "Cards"},
+    {"id": "inputs", "title": "Text fields"},
+    {"id": "chips", "title": "Subject chips"},
+    {"id": "progress", "title": "Progress"},
+    {"id": "feedback", "title": "Empty and loading"},
+    {"id": "icons", "title": "Icons and tiles"},
+    {"id": "structure", "title": "Structure"},
+    {"id": "edge", "title": "Long text and edge cases"}
+  ],
+  "components": [
+    {"name": "StudyFlowButton", "file": "Buttons.kt", "states": [
+      "primary/normal", "primary/disabled", "primary/loading",
+      "secondary/normal", "secondary/disabled", "secondary/loading",
+      "outlined/normal", "outlined/disabled", "outlined/loading",
+      "text/normal", "text/disabled", "text/loading",
+      "with-icons", "full-width", "long-label"
+    ]},
+    {"name": "StudyFlowHeroCard", "file": "Surfaces.kt", "states": ["default", "long-content"]},
+    {"name": "StudyFlowCard", "file": "Surfaces.kt", "states": ["ordinary", "quiet", "tappable", "long-content"]},
+    {"name": "StudyFlowTextField", "file": "TextField.kt", "states": [
+      "idle", "filled-clearable", "focused", "error", "disabled", "multi-line", "leading-icon", "long-value"
+    ]},
+    {"name": "SubjectChip", "file": "Chips.kt", "states": [
+      "unselected", "selected", "disabled", "static-label", "all-subject-colors", "long-label"
+    ]},
+    {"name": "StudyFlowProgressBar", "file": "Progress.kt", "states": [
+      "empty", "partial", "complete", "subject-color", "out-of-range"
+    ]},
+    {"name": "StudyFlowProgressRing", "file": "Progress.kt", "states": ["empty", "partial", "complete", "custom-center"]},
+    {"name": "StudyFlowProgressCard", "file": "Progress.kt", "states": ["with-icon", "no-icon", "tappable", "long-title"]},
+    {"name": "StudyFlowLoadingIndicator", "file": "Progress.kt", "states": ["default", "with-label"]},
+    {"name": "StudyFlowEmptyState", "file": "EmptyState.kt", "states": ["illustration-action", "icon-tile", "long-copy"]},
+    {"name": "StudyFlowEmptyIllustration", "file": "Illustration.kt", "states": ["default"]},
+    {"name": "StudyFlowIcon", "file": "Icons.kt", "states": ["all-glyphs", "rtl-mirroring", "sizes-and-tints"]},
+    {"name": "StudyFlowIconTile", "file": "Surfaces.kt", "states": ["default", "large", "subject-tints"]},
+    {"name": "SectionHeader", "file": "Surfaces.kt", "states": ["title-only", "with-subtitle", "with-action", "long-title"]},
+    {"name": "StudyFlowDivider", "file": "Surfaces.kt", "states": ["default", "start-inset"]},
+    {"name": "StudyFlowBackdrop", "file": "Atmosphere.kt", "states": ["sample"]}
+  ],
+  "placement": {
+    "buttons": ["StudyFlowButton"],
+    "cards": ["StudyFlowHeroCard", "StudyFlowCard"],
+    "inputs": ["StudyFlowTextField"],
+    "chips": ["SubjectChip"],
+    "progress": ["StudyFlowProgressBar", "StudyFlowProgressRing", "StudyFlowProgressCard"],
+    "feedback": ["StudyFlowEmptyState", "StudyFlowEmptyIllustration", "StudyFlowLoadingIndicator"],
+    "icons": ["StudyFlowIcon", "StudyFlowIconTile"],
+    "structure": ["SectionHeader", "StudyFlowDivider", "StudyFlowBackdrop"],
+    "edge": []
+  },
+  "edgeStates": ["long-label", "long-content", "long-value", "long-title", "long-copy", "out-of-range"]
+}
