@@ -8,15 +8,16 @@ import org.junit.Test
 /** Keeps the debug component showcase out of the main (shared) and release source sets. CI also inspects the APKs. */
 class ComponentShowcaseSourceSetTest {
 
-    private val markers = listOf("DEBUG component showcase", "ComponentShowcase", "ShowcaseCopy", "ShowcaseSpecimens")
+    private val markers = listOf("DEBUG component showcase", "ComponentShowcase", "ShowcaseCopy", "ShowcaseSpecimens", "MotionDemo", "DEBUG motion demonstration")
 
     @Test
     fun theShowcaseLivesInTheDebugSourceSet() {
         val dir = File("src/debug/java/com/studyflow/app/ui/debug/showcase")
-        listOf("ComponentShowcase.kt", "ShowcaseSpecimens.kt", "ShowcaseCopy.kt").forEach {
+        listOf("ComponentShowcase.kt", "ShowcaseSpecimens.kt", "ShowcaseCopy.kt", "MotionDemo.kt").forEach {
             assertTrue("$it missing from the debug source set", File(dir, it).isFile)
         }
         assertTrue(File(dir, "ComponentShowcase.kt").readText().contains("DEBUG component showcase"))
+        assertTrue(File(dir, "MotionDemo.kt").readText().contains("DEBUG motion demonstration"))
     }
 
     @Test

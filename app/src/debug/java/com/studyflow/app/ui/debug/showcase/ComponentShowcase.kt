@@ -43,6 +43,7 @@ internal fun ComponentShowcase(onClose: () -> Unit, modifier: Modifier = Modifie
     var dark by rememberSaveable { mutableStateOf(true) }
     var languageTag by rememberSaveable { mutableStateOf(AppLanguage.English.languageTag) }
     var sectionId by rememberSaveable { mutableStateOf<String?>(null) }
+    var motionDemo by rememberSaveable { mutableStateOf(false) }
     val language = AppLanguage.fromTag(languageTag) ?: AppLanguage.Fallback
     val themeMode = if (dark) ThemeMode.Dark else ThemeMode.Light
     val direction = if (language == AppLanguage.Arabic) LayoutDirection.Rtl else LayoutDirection.Ltr
@@ -62,12 +63,16 @@ internal fun ComponentShowcase(onClose: () -> Unit, modifier: Modifier = Modifie
                 AppLanguage.entries.forEach {
                     FilterChip(selected = it == language, onClick = { languageTag = it.languageTag }, label = { Text(it.languageTag.uppercase()) })
                 }
+                // Not a section: the demo is separate from the checked specimens.
+                FilterChip(selected = motionDemo, onClick = { motionDemo = !motionDemo }, label = { Text("Motion demo") })
                 OutlinedButton(onClick = onClose) { Text("Close") }
             }
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(StudyFlowTheme.spacing.xs)) {
-                FilterChip(selected = sectionId == null, onClick = { sectionId = null }, label = { Text("All") })
-                ShowcaseSections.forEach { (id, title) ->
-                    FilterChip(selected = sectionId == id, onClick = { sectionId = id }, label = { Text(title) })
+            if (!motionDemo) {
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(StudyFlowTheme.spacing.xs)) {
+                    FilterChip(selected = sectionId == null, onClick = { sectionId = null }, label = { Text("All") })
+                    ShowcaseSections.forEach { (id, title) ->
+                        FilterChip(selected = sectionId == id, onClick = { sectionId = id }, label = { Text(title) })
+                    }
                 }
             }
         }
@@ -77,7 +82,7 @@ internal fun ComponentShowcase(onClose: () -> Unit, modifier: Modifier = Modifie
                 val copy = ShowcaseCopy.of(language)
                 val shown = Specimens.filter { sectionId == null || it.section == sectionId }
                 Box(Modifier.fillMaxSize().background(StudyFlowTheme.colors.background)) {
-                    LazyColumn(
+                    if (motionDemo) MotionDemo(copy) else LazyColumn(
                         contentPadding = androidx.compose.foundation.layout.PaddingValues(StudyFlowTheme.spacing.md),
                         verticalArrangement = Arrangement.spacedBy(StudyFlowTheme.spacing.lg),
                     ) {

@@ -30,6 +30,10 @@ The "Flow Step" symbol (a continuous S ending in a separate node), the primary l
 
 Atmospheric backdrop, buttons (four variants, loading and disabled), cards and a featured card, icon tiles, dividers, section headers, text fields, subject chips, progress bar, ring and card, loading dots, empty state with an illustration and 16 line icons, all built only from the tokens above, content-sized, RTL-safe and 48 dp touch targets. Resources considered: [docs/visual-resources.md](visual-resources.md). Purpose, parameters, theme and RTL behavior, contrast results and limitations: [docs/components.md](components.md).
 
+## Motion (Milestone 7)
+
+Four durations (Fast 90, Normal 160, Emphasized 240, Ambient 360 ms), an enter and an exit easing, and one motion policy that follows the phone's animation setting and Battery Saver while the app is open. The backdrop stays static. Tokens, behavior per component, accessibility and limitations: [docs/motion.md](motion.md).
+
 ## Chart direction rule
 
 Defined now, implemented when the first chart is built (no chart helper exists yet).
@@ -41,4 +45,4 @@ Defined now, implemented when the first chart is built (no chart helper exists y
 
 ## Not done yet
 
-Component showcase (Milestone 6), motion behavior and reduced motion, French and Arabic strings, adaptive layout (including any tablet-specific type scaling).
+French and Arabic strings, adaptive layout (including any tablet-specific type scaling).

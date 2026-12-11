@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -26,6 +27,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
@@ -40,8 +42,10 @@ import com.studyflow.app.ui.theme.StudyFlowTheme
  * - It grows with its [text] (wrapping to several lines for long French or Arabic words) and is never
  *   shorter than the 48 dp touch target. Use `Modifier.fillMaxWidth()` for a full-width button.
  * - [leadingContent] and [trailingContent] take icons (see [StudyFlowIcon]); the trailing arrow mirrors in Arabic.
- * - While [loading] it keeps its width, shows three small pulsing dots and ignores taps; pass [loadingDescription]
- *   (already translated) so screen readers announce the state.
+ * - While [loading] it shows three small dots in place of its icons and ignores taps; pass [loadingDescription]
+ *   (already translated) so screen readers announce the state. The dots fade in, and the icons fade back after.
+ *   A button without a leading icon grows by the width of the dots unless its width is set by the caller.
+ * - While pressed it is drawn slightly smaller, in addition to the ripple.
  * - When [enabled] is false it looks flat and inactive and TalkBack reads it as disabled.
  * - A visible focus ring appears for keyboard and switch-access focus.
  *
@@ -64,6 +68,8 @@ fun StudyFlowButton(
     val shape = ComponentShapes.Button
     val interactionSource = remember { MutableInteractionSource() }
     val focused by interactionSource.collectIsFocusedAsState()
+    val dotsAlpha = motionAppearAlpha(loading)
+    val iconsAlpha = motionAppearAlpha(!loading)
 
     val spec = remember(colors, variant, enabled) { colors.buttonSpec(variant, enabled) }
     val glow = remember(colors) { colors.buttonGlow() }
@@ -83,6 +89,7 @@ fun StudyFlowButton(
     Row(
         modifier = modifier
             .defaultMinSize(minWidth = ComponentSizes.MinTouchTarget, minHeight = ComponentSizes.MinTouchTarget)
+            .pressScale(interactionSource)
             .then(if (variant == ButtonVariant.Primary && enabled) Modifier.drawBehind { drawButtonGlow(glow) } else Modifier)
             .clip(shape)
             .background(brush = fill, shape = shape)
@@ -100,9 +107,13 @@ fun StudyFlowButton(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (loading) {
-            LoadingDots(color = spec.contentColor, dot = ComponentSizes.LoadingDotSmall)
-        } else {
-            leadingContent?.invoke(this)
+            LoadingDots(
+                color = spec.contentColor,
+                dot = ComponentSizes.LoadingDotSmall,
+                modifier = Modifier.graphicsLayer { alpha = dotsAlpha.value },
+            )
+        } else if (leadingContent != null) {
+            FadingSlot(iconsAlpha, leadingContent)
         }
         Text(
             text = text,
@@ -111,8 +122,19 @@ fun StudyFlowButton(
             textAlign = TextAlign.Center,
             modifier = Modifier.weight(1f, fill = false),
         )
-        if (!loading) trailingContent?.invoke(this)
+        if (!loading && trailingContent != null) FadingSlot(iconsAlpha, trailingContent)
     }
+}
+
+/** A button's icon slot, faded by [alpha]. It keeps the button's own spacing between icons. */
+@Composable
+private fun FadingSlot(alpha: State<Float>, content: @Composable RowScope.() -> Unit) {
+    Row(
+        modifier = Modifier.graphicsLayer { this.alpha = alpha.value },
+        horizontalArrangement = Arrangement.spacedBy(StudyFlowTheme.spacing.xs),
+        verticalAlignment = Alignment.CenterVertically,
+        content = content,
+    )
 }
 
 /** A faint light under a primary button: a few soft rounded rectangles, each a little larger and pushed down. */

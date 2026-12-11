@@ -71,12 +71,15 @@ specimens, `ShowcaseCopy.kt` the en/fr/ar sample copy). It uses the real compone
 **Release exclusion.** The code is in the `debug` source set only; `src/release` keeps its empty `DebugOverlay` stub and
 `MainActivity` is unchanged. This is enforced three ways: `ComponentShowcaseSourceSetTest` (no showcase code or assets in
 `src/main` or `src/release`), CI's `verify_release_has_no_debug_tools.py` and the release APK build itself. The script scans every
-entry of both APKs (dex, resources, assets, anything), as UTF-8 and UTF-16, for 10 markers: the debug panel and screen titles, the
+entry of both APKs (dex, resources, assets, anything), as UTF-8 and UTF-16, for 11 markers: the debug panel, screen and motion demo titles, the
 "Component showcase" button, sample copy in English, French and Arabic, the package path `ui/debug/showcase/` and three class names;
 it also fails on any entry whose name contains "showcase". Every marker must be found in the debug APK (so the check is not vacuous)
 and none in release. Its own tests (`.github/scripts/tests`) build fake APKs with leaks in a second dex, an asset, a UTF-16 resource
 string pool and an entry name, and a unit test checks that each marker literally exists in the debug sources. Limits: R8 renames and
 removes classes in release, so the strings are the strong signal; a leak sharing none of these strings would not be caught here.
+
+**Motion demo.** The **Motion demo** chip shows the motion tokens and the animated components under a chosen
+motion policy (see [`motion.md`](motion.md)). It is separate from the specimens and is not simulated in Python.
 
 ## 3. What is covered
 

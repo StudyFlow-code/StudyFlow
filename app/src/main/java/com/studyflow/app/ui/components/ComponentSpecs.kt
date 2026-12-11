@@ -70,13 +70,13 @@ object ComponentSizes {
     const val GlyphStrokeFraction: Float = 0.075f
 }
 
-/** Timing of the one looping animation (the loading dots). Everything else in the components is still. */
+/** Timing of the one looping animation (the loading dots). Other durations are the tokens in `StudyFlowMotion`. */
 object ComponentMotion {
     const val DotPulseMillis: Int = 560
     const val DotStaggerMillis: Int = 160
     const val DotRestingAlpha: Float = 0.3f
 
-    /** With "remove animations" on, the dots stay still and fade from the first to the last by this step. */
+    /** When loops are off, the dots stay still and fade from the first to the last by this step. */
     const val DotStaticStep: Float = 0.35f
 }
 

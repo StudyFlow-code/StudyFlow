@@ -45,14 +45,23 @@ val DarkStudyFlowElevation = StudyFlowElevation(card = 0.dp, raised = 0.dp)
 val LightStudyFlowElevation = StudyFlowElevation(card = 2.dp, raised = 8.dp)
 
 /**
- * Motion tokens only. No animation uses them yet (motion arrives in a later Phase 1 milestone),
- * and reduced-motion handling is added together with the first real animation.
+ * The motion tokens: four durations, two easings and the pressed size. Whether something moves at all is decided
+ * by [MotionPolicy], never by these values. See docs/motion.md.
  */
 @Immutable
 data class StudyFlowMotion(
-    val instantMillis: Int = 90,
-    val quickMillis: Int = 160,
-    val standardMillis: Int = 240,
-    val emphasizedMillis: Int = 360,
+    /** Small interaction feedback (press and release). */
+    val fastMillis: Int = 90,
+    /** Standard component transitions (selection, focus, error, loading). */
+    val normalMillis: Int = 160,
+    /** More noticeable state changes (progress values). */
+    val emphasizedMillis: Int = 240,
+    /** Slow, subtle transitions. No component uses it yet. */
+    val ambientMillis: Int = 360,
+    /** Something arriving or becoming active: quick start, soft landing. */
     val enterEasing: Easing = CubicBezierEasing(0.2f, 0f, 0f, 1f),
+    /** Something leaving or becoming inactive: gentle start, quick finish. */
+    val exitEasing: Easing = CubicBezierEasing(0.3f, 0f, 1f, 1f),
+    /** The size of a pressed button or card, as a fraction of its resting size. */
+    val pressedScale: Float = 0.98f,
 )

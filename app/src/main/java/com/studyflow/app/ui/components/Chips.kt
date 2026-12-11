@@ -21,6 +21,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.semantics.Role
 import com.studyflow.app.ui.theme.StudyFlowTheme
 
@@ -32,6 +33,9 @@ import com.studyflow.app.ui.theme.StudyFlowTheme
  *
  * With [onClick] the chip is a selectable control with a 48 dp touch area (the pill itself is smaller).
  * Without it, it is a static label. Pass the subject color from `SubjectColors`.
+ *
+ * A selection change fades the colors, the border and the check mark. The selected state itself, and the room the
+ * check mark takes, change at once.
  */
 @Composable
 fun SubjectChip(
@@ -48,8 +52,16 @@ fun SubjectChip(
     val interactionSource = remember { MutableInteractionSource() }
     val focused by interactionSource.collectIsFocusedAsState()
     val spec = colors.chipSpec(selected = selected, enabled = enabled)
-    val borderColor = if (focused) colors.focusRing else spec.border
-    val borderWidth = if (focused || selected) ComponentSizes.FocusRingWidth else StudyFlowTheme.elevation.hairline
+    val motion = StudyFlowTheme.motion
+    val easing = if (selected) motion.enterEasing else motion.exitEasing
+    val container by motionColor(spec.container, easing)
+    val content by motionColor(spec.content, easing)
+    val restingBorder by motionColor(spec.border, easing)
+    val restingWidth by motionDp(if (selected) ComponentSizes.FocusRingWidth else StudyFlowTheme.elevation.hairline, easing)
+    val checkAlpha = motionAppearAlpha(selected)
+    // The keyboard focus ring is never animated: it must be there as soon as focus arrives.
+    val borderColor = if (focused) colors.focusRing else restingBorder
+    val borderWidth = if (focused) ComponentSizes.FocusRingWidth else restingWidth
 
     val touchModifier = if (onClick != null) {
         Modifier
@@ -70,7 +82,7 @@ fun SubjectChip(
         Row(
             modifier = Modifier
                 .clip(pill)
-                .background(spec.container)
+                .background(container)
                 .border(borderWidth, borderColor, pill)
                 .padding(horizontal = spacing.sm, vertical = spacing.xs),
             horizontalArrangement = Arrangement.spacedBy(spacing.xs),
@@ -86,11 +98,16 @@ fun SubjectChip(
             Text(
                 text = label,
                 style = StudyFlowTheme.typography.label,
-                color = spec.content,
+                color = content,
                 modifier = Modifier.weight(1f, fill = false),
             )
             if (selected) {
-                StudyFlowIcon(StudyFlowGlyph.Check, tint = spec.content, size = ComponentSizes.IconSmall)
+                StudyFlowIcon(
+                    StudyFlowGlyph.Check,
+                    modifier = Modifier.graphicsLayer { alpha = checkAlpha.value },
+                    tint = content,
+                    size = ComponentSizes.IconSmall,
+                )
             }
         }
     }

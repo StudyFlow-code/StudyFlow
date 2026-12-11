@@ -30,6 +30,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.error
@@ -49,6 +50,9 @@ import com.studyflow.app.ui.theme.StudyFlowTheme
  * - Give [onClear] and [clearDescription] (already translated) to show a clear button while the field has text.
  * - The box grows with multi-line text ([singleLine] = false) and never has a fixed height.
  * - The layout mirrors in right-to-left; the text follows the writing direction of what is typed.
+ *
+ * Focus and error changes fade the fill, outline, halo and label; an error message fades in. The message takes its
+ * room at once and screen readers get the error at once. Nothing slides or resizes over time.
  *
  * It holds no state: the caller owns [value].
  */
@@ -81,6 +85,14 @@ fun StudyFlowTextField(
     val focused by interactionSource.collectIsFocusedAsState()
     val hasError = errorText != null
     val spec = remember(colors, focused, hasError, enabled) { colors.fieldSpec(focused = focused, error = hasError, enabled = enabled) }
+    val motion = StudyFlowTheme.motion
+    val easing = if (focused || hasError) motion.enterEasing else motion.exitEasing
+    val fill by motionColor(spec.fill, easing)
+    val outline by motionColor(spec.border, easing)
+    val outlineWidth by motionDp(spec.borderWidth, easing)
+    val halo by motionColor(spec.halo, easing)
+    val labelColor by motionColor(spec.label, easing)
+    val errorAlpha = motionAppearAlpha(hasError)
 
     BasicTextField(
         value = value,
@@ -104,15 +116,15 @@ fun StudyFlowTextField(
             val showClear = trailingContent == null && !(errorText != null && enabled) &&
                 onClear != null && enabled && !readOnly && value.isNotEmpty()
             Column(verticalArrangement = Arrangement.spacedBy(spacing.xxs)) {
-                Text(text = label, style = typography.label, color = spec.label)
+                Text(text = label, style = typography.label, color = labelColor)
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
                         .defaultMinSize(minHeight = ComponentSizes.TextFieldMinHeight)
-                        .drawBehind { drawFieldHalo(spec.halo) }
+                        .drawBehind { drawFieldHalo(halo) }
                         .clip(shape)
-                        .background(spec.fill)
-                        .border(spec.borderWidth, spec.border, shape)
+                        .background(fill)
+                        .border(outlineWidth, outline, shape)
                         .padding(start = spacing.md, end = if (showClear) ComponentSizes.NoInset else spacing.md),
                     horizontalArrangement = Arrangement.spacedBy(spacing.sm),
                     verticalAlignment = Alignment.CenterVertically,
@@ -138,7 +150,12 @@ fun StudyFlowTextField(
                 }
                 val message = errorText ?: supportingText
                 if (message != null) {
-                    Text(text = message, style = typography.caption, color = spec.supporting)
+                    Text(
+                        text = message,
+                        style = typography.caption,
+                        color = spec.supporting,
+                        modifier = Modifier.graphicsLayer { alpha = if (hasError) errorAlpha.value else 1f },
+                    )
                 }
             }
         },

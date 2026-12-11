@@ -50,7 +50,7 @@ import com.studyflow.app.ui.theme.StudyFlowTheme
  * Dark theme: a soft tonal gradient from the raised to the base surface, a faint light in the top start corner,
  * and a hairline that is brighter at the top and fades down; no shadow. Light theme: a clean white surface that
  * barely lifts (a 1 dp shadow at most). Pass [onClick] to make the whole card tappable (ripple, focus ring, button
- * semantics, at least 48 dp tall). The height follows the content, so nothing clips when text is long or the
+ * semantics, at least 48 dp tall, drawn slightly smaller while pressed). The height follows the content, so nothing clips when text is long or the
  * font size grows.
  *
  * Three levels, on purpose: [StudyFlowHeroCard] for the one thing to see first, this card for grouped content,
@@ -142,6 +142,7 @@ private fun SurfaceColumn(
 
     Column(
         modifier = modifier
+            .then(if (onClick != null) Modifier.pressScale(interactionSource) else Modifier)
             .shadow(elevation, shape, clip = false)
             .clip(shape)
             .drawWithCache {
