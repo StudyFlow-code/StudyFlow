@@ -31,7 +31,7 @@ into `third_party/lucide/icons/`, add it to `GLYPHS` in the script and to `Study
 |---|---|---|---|
 | **Lottie** (`com.airbnb.android:lottie` 6.6.0, plus `lottie-compose`) | Apache-2.0 | core aar 426,435 bytes (compose artifact comes on top) | Not used in components. Lottie is good for illustrated moments, but nothing here needs it, and every animation file would also need its own license check. Reconsider for onboarding or a celebration moment (Milestone 7 motion). |
 | **Rive** (`app.rive:rive-android`) | MIT | aar 8.1 MB (version 10.5.1; it ships native code) | Not used. About 8 MB for effects that plain Compose draws is out of proportion on a free, small app, and it adds native libraries. |
-| Compose's own animation (`androidx.compose.animation.core`) | Apache-2.0, already a dependency | 0 extra | **Used** for the one looping animation: three pulsing loading dots. They stay still when the phone's "remove animations" setting is on. |
+| Compose's own animation (`androidx.compose.animation.core`) | Apache-2.0, already a dependency | 0 extra | **Used** for the loading dots and the short component transitions of Milestone 7 (see `motion.md`). All of them follow the motion policy. |
 
 ## Atmosphere, depth and effects
 

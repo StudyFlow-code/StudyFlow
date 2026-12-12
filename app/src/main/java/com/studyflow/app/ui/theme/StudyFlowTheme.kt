@@ -73,6 +73,7 @@ fun StudyFlowTheme(
         LocalStudyFlowShapes provides StudyFlowShapes(),
         LocalStudyFlowElevation provides elevation,
         LocalStudyFlowMotion provides StudyFlowMotion(),
+        LocalMotionPolicy provides rememberSystemMotionPolicy(),
         LocalStudyFlowTypography provides typography,
     ) {
         MaterialTheme(

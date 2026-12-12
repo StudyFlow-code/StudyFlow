@@ -17,7 +17,7 @@ See also **[`component-showcase.md`](component-showcase.md)**: a debug-only Comp
 - **Touch and focus.** Every tappable component is at least 48 dp tall; focus shows a 2 dp focus-ring outline (keyboard, switch access).
 - **Not color alone.** Errors have a warning icon and a message, selected chips have a tint, a border and a check mark, subjects have a name next to their dot.
 - **Independent of business logic.** Components import nothing from `data` or `domain` and know nothing about plans. Free and Plus get the same components.
-- **Restrained depth.** The only gradients are the primary button, the progress fill and ring, the gradient outline and the accent bar (all from the brand tokens). Dark cards use a soft tonal gradient and a hairline that fades down; light cards use one soft shadow. No glow, blur, neon or glass, and no animation of their own.
+- **Restrained depth.** The only gradients are the primary button, the progress fill and ring, the gradient outline and the accent bar (all from the brand tokens). Dark cards use a soft tonal gradient and a hairline that fades down; light cards use one soft shadow. No glow, blur, neon or glass, and no decorative animation (motion that answers input or shows a change is in [`motion.md`](motion.md)).
 
 ### Design direction (design pass 2)
 
@@ -28,7 +28,7 @@ The aim is a calm, atmospheric night-study look: deep navy, light that comes fro
 - **Shape variety, on purpose.** Pills only for chips and progress bars; buttons and fields are rounded rectangles (16 and 14 dp); icon tiles are squircles (14 and 22 dp); cards are 20 dp. A test keeps a button from becoming a pill.
 - **Lighting, not shadows.** Primary button: gradient, a faint top edge and a faint light beneath it. Fields get a soft halo ring when focused or invalid. Tiles fade from tint to a fainter tint. Progress fills end in a small bright dot; the ring has a faint halo.
 - **Iconography.** 16 Lucide line icons (ISC/MIT) stored as path data and drawn with Compose's `PathParser`; no icon library. See `docs/visual-resources.md` for what else was considered and why it was not used.
-- **Empty states and loading.** `StudyFlowEmptyIllustration` is an original vector drawing from color tokens (no image, no animation). The loading indicator is three pulsing dots that stay still when the phone's "remove animations" setting is on.
+- **Empty states and loading.** `StudyFlowEmptyIllustration` is an original vector drawing from color tokens (no image, no animation). The loading indicator is three pulsing dots that stay still with reduced motion or Battery Saver on.
 - **Arabic.** Not just a mirrored copy: Vazirmatn's larger sizes and taller lines are used (so buttons and chips are naturally roomier), decorative light and waves move to the end side, arrows mirror, the ring still runs clockwise, percentages stay Western digits left to right, and the illustration is not mirrored because it has no direction.
 
 ### Final polish pass
@@ -55,7 +55,7 @@ The aim is a calm, atmospheric night-study look: deep navy, light that comes fro
 | `StudyFlowProgressBar` | Thin progress bar | `progress` (0..1), `color` (null = brand gradient), `trackColor`, `description` |
 | `StudyFlowProgressRing` | Circular progress with the value in the middle | `progress`, `size`, `description`, `centerContent` |
 | `StudyFlowProgressCard` | Card with optional icon, title, percentage, bar, detail line | `title`, `progress`, `supportingText`, `accentColor`, `icon`, `onClick` |
-| `StudyFlowLoadingIndicator` | Three pulsing dots with optional label (still when animations are off) | `description`, `label`, `color` |
+| `StudyFlowLoadingIndicator` | Three pulsing dots with optional label (still with reduced motion or Battery Saver) | `description`, `label`, `color` |
 | `StudyFlowEmptyState` | "Nothing here yet" | `title`, `message`, `illustration`, `icon` and `action` slots |
 | `StudyFlowEmptyIllustration` | Drawn picture for empty states | `size` |
 | `StudyFlowIcon` | One of 16 line icons | `glyph` (Arrow, Chevron, Add, Check, Close, Warning, Progress, Focus, Plan, Achieve, Book, Bell, Timer, Trending, Document, Trophy), `tint`, `size`, `description` |
@@ -76,7 +76,7 @@ StudyFlowCard {
 }
 ```
 
-Buttons: one Primary per screen (add `trailingContent = { StudyFlowIcon(StudyFlowGlyph.Arrow, tint = ...) }` for a forward action); Secondary or Outlined beside it; Text for low-emphasis actions. A loading button keeps its width and ignores taps.
+Buttons: one Primary per screen (add `trailingContent = { StudyFlowIcon(StudyFlowGlyph.Arrow, tint = ...) }` for a forward action); Secondary or Outlined beside it; Text for low-emphasis actions. A loading button ignores taps and keeps exactly its normal size: its label and icons are hidden and the dots are drawn over them.
 
 ## Theme and RTL behavior
 
@@ -98,7 +98,7 @@ Buttons: one Primary per screen (add `trailingContent = { StudyFlowIcon(StudyFlo
 - **Not run on a device.** Nothing here has been seen in a real Compose render, on a real phone, in TalkBack or with the font scale at maximum. The checks are: the compiler, lint, JVM unit tests on the style decisions and source rules, and a browser simulation.
 - **No Compose UI tests.** They need Robolectric or an emulator (a new dependency or device). The tests cover decisions and source rules instead, so layout bugs (for example overlap) would not be caught automatically.
 - **Text field accessibility** relies on the label living inside the field's own node; unverified with TalkBack. `StudyFlowTextField` does not yet do password reveal, character counters or inline validation timing.
-- **Motion.** The loading dots are the only looping animation; they check the phone's animation setting when they enter the screen (a change takes effect the next time the screen opens). Entrance and transition motion belongs to Milestone 7.
+- **Motion** (Milestone 7) is described in [`motion.md`](motion.md): press feedback, selection, focus, error, loading and progress changes, switched off by reduced motion and partly by Battery Saver. It has not been seen on a device.
 - **Chips** are single-chip components; there is no chip-row or selection group. Use a wrapping `FlowRow` in the screen.
 - **Icons** are 16 Lucide glyphs; anything else is added through the script in `tools/icons/` (see `docs/visual-resources.md`). The logo vectors from Milestone 4 are not placed in any component yet.
 - **Gradients and the ring** (sweep gradient, gradient borders, light edge) are standard Compose drawing but have not been seen rendered; the preview imitates them in CSS, so exact look and anti-aliasing on a device may differ. The light edge on the primary button is deliberately faint (white at 28% fading out) and may be hard to see on some screens.

@@ -2,8 +2,8 @@
 """Proves debug-only UI is in the debug APK and absent from the release APK.
 
 Scans EVERY entry of both APKs (dex files, resources.arsc, compiled XML, assets, anything else), not just dex, for:
-  * the debug UI's own text: "DEBUG language" (language panel), "DEBUG component showcase" (showcase screen) and the
-    "Component showcase" button label;
+  * the debug UI's own text: "DEBUG language" (language panel), "DEBUG component showcase" (showcase screen),
+    "DEBUG motion demonstration" (the motion demo) and the "Component showcase" button label;
   * showcase sample copy in English, French and Arabic (strings that exist only in ShowcaseCopy.kt);
   * showcase identifiers: the package path `ui/debug/showcase/` and the class names ShowcaseSpecimensKt,
     ComponentShowcaseKt and ShowcaseCopy;
@@ -30,6 +30,7 @@ TEXT_MARKERS: Dict[str, str] = {
     "debug language panel": "DEBUG language",
     "showcase screen title": "DEBUG component showcase",
     "showcase button label": "Component showcase",
+    "motion demonstration title": "DEBUG motion demonstration",
     "showcase sample copy (en)": "Review the chapter on differential equations",
     "showcase sample copy (fr)": "Réviser le chapitre sur les équations différentielles",
     "showcase sample copy (ar)": "مراجعة الفصل الخاص بالمعادلات التفاضلية",

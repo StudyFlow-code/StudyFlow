@@ -17,11 +17,31 @@ class StudyFlowTokensTest {
     }
 
     @Test
-    fun motionDurationsIncrease() {
+    fun motionDurationsHaveTheApprovedValuesInOrder() {
         val m = StudyFlowMotion()
-        val steps = listOf(m.instantMillis, m.quickMillis, m.standardMillis, m.emphasizedMillis)
+        val steps = listOf(m.fastMillis, m.normalMillis, m.emphasizedMillis, m.ambientMillis)
 
+        assertEquals(listOf(90, 160, 240, 360), steps)
         assertTrue(steps.zipWithNext().all { (a, b) -> a < b })
+    }
+
+    @Test
+    fun enterEasingStartsQuicklyAndExitEasingStartsGently() {
+        val m = StudyFlowMotion()
+        for (easing in listOf(m.enterEasing, m.exitEasing)) {
+            val samples = (0..20).map { easing.transform(it / 20f) }
+            assertEquals(0f, samples.first(), 0.001f)
+            assertEquals(1f, samples.last(), 0.001f)
+            assertTrue("no overshoot or bounce", samples.zipWithNext().all { (a, b) -> b >= a - 0.001f })
+            assertTrue(samples.all { it in -0.001f..1.001f })
+        }
+        assertTrue("enter is ahead of linear at half time", m.enterEasing.transform(0.5f) > 0.5f)
+        assertTrue("exit is behind linear at half time", m.exitEasing.transform(0.5f) < 0.5f)
+    }
+
+    @Test
+    fun thePressedSizeIsSubtle() {
+        assertEquals(0.98f, StudyFlowMotion().pressedScale, 0f)
     }
 
     @Test

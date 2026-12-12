@@ -176,6 +176,33 @@ class Rendering(unittest.TestCase):
         self.assertFalse(tokens.mirrors_in_rtl("Check"))
 
 
+class LoadingButtonKeepsItsSize(unittest.TestCase):
+    """The simulation of the Kotlin button: loading must not change the button's size (all variants, themes,
+    languages, with and without icons, content-sized and full width). It checks the Python widget that mirrors the
+    Kotlin structure; the Compose button itself is not measured by any test."""
+
+    def test_size_is_the_same_in_and_out_of_loading(self):
+        import widgets
+        cases = [{}, {"leading": "Add"}, {"trailing": "Arrow"}, {"leading": "Add", "trailing": "Arrow"}, {"full": True}]
+        for theme in rs.THEMES:
+            for lang in rs.LANGS:
+                for variant in ("primary", "secondary", "outlined", "text"):
+                    for extra in cases:
+                        sizes = []
+                        for loading in (False, True):
+                            ctx = layout.Ctx(theme, lang, scale=1.0)
+                            label = samples.COPY[lang]["start"]
+                            button = widgets.Button(ctx, label, variant, loading=loading, **extra)
+                            sizes.append(button.measure(360))
+                        self.assertEqual(sizes[0], sizes[1], f"{theme}/{lang}/{variant}/{extra}")
+
+    def test_the_label_is_not_drawn_under_the_dots(self):
+        import widgets
+        ctx = layout.Ctx("dark", "en", scale=1.0)
+        self.assertIsNotNone(widgets.Button(ctx, "Start", "primary", loading=True).dots)
+        self.assertIsNone(widgets.Button(ctx, "Start", "primary", loading=False).dots)
+
+
 class GeneratedPreviews(unittest.TestCase):
     def test_expected_file_list_is_complete(self):
         files = rs.expected_files()

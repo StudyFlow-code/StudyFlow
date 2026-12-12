@@ -106,10 +106,47 @@ class ComponentSourceRulesTest {
     }
 
     @Test
-    fun loopingMotionAlwaysChecksTheReducedMotionSetting() {
+    fun theOnlyLoopIsTheLoadingDotsAndItAsksThePolicy() {
         val looping = files.filter { it.readText().contains("rememberInfiniteTransition") }
-        assertTrue("expected the loading dots to be the one looping animation", looping.isNotEmpty())
-        looping.forEach { assertTrue("${it.name} loops but ignores reduced motion", it.readText().contains("rememberReducedMotion()")) }
+        assertEquals(listOf("Progress.kt"), looping.map { it.name })
+        val text = looping.single().readText()
+        assertTrue(text.contains("allows(MotionKind.Loop)"))
+        assertEquals("one loop only", 1, Regex("""rememberInfiniteTransition\(""").findAll(text).count())
+    }
+
+    @Test
+    fun finiteAnimationsGoThroughTheMotionHelpers() {
+        // A direct animate*AsState or Animatable would skip the motion policy.
+        val direct = Regex("""\banimate\w*AsState\b|\bAnimatable\b|updateTransition|AnimatedVisibility|AnimatedContent|Crossfade|animateContentSize""")
+        val found = violations(direct).filterNot { it.startsWith("Motion.kt:") }
+        assertEquals(emptyList<String>(), found)
+    }
+
+    @Test
+    fun durationsComeFromTheTokens() {
+        assertEquals(emptyList<String>(), violations(Regex("""(tween|delay)\(\s*\d|durationMillis\s*=\s*[1-9]""")))
+    }
+
+    @Test
+    fun theComponentsNeverReadPhoneSettingsThemselves() {
+        assertEquals(emptyList<String>(), violations(Regex("""ANIMATOR_DURATION_SCALE|isPowerSaveMode|PowerManager""")))
+    }
+
+    @Test
+    fun buttonsAndTappableCardsAnswerAPressAndKeepRippleAndFocus() {
+        listOf("Buttons.kt", "Surfaces.kt").forEach { name ->
+            val text = files.single { it.name == name }.readText()
+            listOf(".pressScale(interactionSource)", "indication = LocalIndication.current", "collectIsFocusedAsState").forEach {
+                assertTrue("$name lost $it", text.contains(it))
+            }
+        }
+    }
+
+    @Test
+    fun progressTellsScreenReadersTheRealValueNotTheAnimatedOne() {
+        val text = files.single { it.name == "Progress.kt" }.readText()
+        assertEquals(2, Regex("""progressBarRangeInfo = ProgressBarRangeInfo\(fraction, """).findAll(text).count())
+        assertEquals(2, Regex("""stateDescription = "[$]percent%""").findAll(text).count())
     }
 
     @Test

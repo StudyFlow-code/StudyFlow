@@ -38,6 +38,7 @@ import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.contentDescription
@@ -51,8 +52,11 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.coerceAtMost
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.LayoutDirection
+import com.studyflow.app.ui.theme.LocalMotionPolicy
+import com.studyflow.app.ui.theme.MotionKind
 import com.studyflow.app.ui.theme.StudyFlowTheme
 import kotlin.math.cos
+import kotlin.math.roundToInt
 import kotlin.math.sin
 
 /**
@@ -63,6 +67,8 @@ import kotlin.math.sin
  * right in Arabic. (The rule that time runs left to right in every language is for charts; a progress bar is
  * not a time axis.) The unfilled track is deliberately quiet, so always show the value as text too (the
  * progress card does). [description] names what the bar measures for screen readers.
+ *
+ * A new value is reported to screen readers at once; the fill then travels to it (see docs/motion.md).
  */
 @Composable
 fun StudyFlowProgressBar(
@@ -79,6 +85,7 @@ fun StudyFlowProgressBar(
     val fill = if (color != null) Brush.horizontalGradient(listOf(color, color))
     else Brush.horizontalGradient(colors.progressColors())
     val head = colors.onGradientButton.copy(alpha = ComponentAlphas.ProgressHead)
+    val drawn = motionFloat(fraction, MotionKind.Transition, StudyFlowTheme.motion.emphasizedMillis)
     Box(
         modifier = modifier
             .fillMaxWidth()
@@ -94,12 +101,23 @@ fun StudyFlowProgressBar(
         Box(
             modifier = Modifier
                 .fillMaxHeight()
-                .fillMaxWidth(fraction)
+                .widthFraction { drawn.value }
                 .clip(pill)
                 .background(fill)
                 .drawBehind { drawBarHead(head) },
         )
     }
+}
+
+/** Like `fillMaxWidth(fraction)`, but reads the value during layout, so a moving fill does not recompose. */
+private fun Modifier.widthFraction(fraction: () -> Float): Modifier = layout { measurable, constraints ->
+    val width = if (constraints.hasBoundedWidth) {
+        (constraints.maxWidth * fraction()).roundToInt().coerceIn(constraints.minWidth, constraints.maxWidth)
+    } else {
+        constraints.minWidth
+    }
+    val placeable = measurable.measure(constraints.copy(minWidth = width, maxWidth = width))
+    layout(placeable.width, placeable.height) { placeable.place(0, 0) }
 }
 
 /** The small bright dot at the leading edge of a progress fill. Skipped while the fill is too short to hold it. */
@@ -115,7 +133,8 @@ private fun DrawScope.drawBarHead(color: Color) {
  * replace it). The brand gradient fills clockwise from the top in every language, like a clock, with a faint
  * halo and a small bright dot at the leading end. [description] names what it measures; screen readers get one
  * element ("description, 65%") and skip the ring's inner content. The percentage uses Western digits and always
- * reads left to right, also inside Arabic text.
+ * reads left to right, also inside Arabic text. The number and screen readers show a new value at once; the arc
+ * then travels to it.
  */
 @Composable
 fun StudyFlowProgressRing(
@@ -132,6 +151,7 @@ fun StudyFlowProgressRing(
     val haloColors = ringColors.map { it.copy(alpha = ComponentAlphas.RingHalo) }
     val track = colors.surfaceHigh
     val head = colors.onGradientButton.copy(alpha = ComponentAlphas.ProgressHead)
+    val drawn = motionFloat(fraction, MotionKind.Transition, StudyFlowTheme.motion.emphasizedMillis)
     Box(
         modifier = modifier
             .size(size)
@@ -155,22 +175,23 @@ fun StudyFlowProgressRing(
                 size = arcSize,
                 style = Stroke(width = stroke),
             )
-            if (fraction > 0f) {
+            val arc = drawn.value
+            if (arc > 0f) {
                 // Rotate so the sweep starts at 12 o'clock; the gradient ends exactly where the arc ends.
                 rotate(degrees = -QUARTER_TURN) {
                     drawArc(
-                        brush = Brush.sweepGradient(0f to haloColors.first(), fraction to haloColors.last(), 1f to haloColors.last()),
+                        brush = Brush.sweepGradient(0f to haloColors.first(), arc to haloColors.last(), 1f to haloColors.last()),
                         startAngle = 0f,
-                        sweepAngle = FULL_CIRCLE * fraction,
+                        sweepAngle = FULL_CIRCLE * arc,
                         useCenter = false,
                         topLeft = topLeft,
                         size = arcSize,
                         style = Stroke(width = stroke * RING_HALO_WIDTH, cap = StrokeCap.Round),
                     )
                     drawArc(
-                        brush = Brush.sweepGradient(0f to ringColors.first(), fraction to ringColors.last(), 1f to ringColors.last()),
+                        brush = Brush.sweepGradient(0f to ringColors.first(), arc to ringColors.last(), 1f to ringColors.last()),
                         startAngle = 0f,
-                        sweepAngle = FULL_CIRCLE * fraction,
+                        sweepAngle = FULL_CIRCLE * arc,
                         useCenter = false,
                         topLeft = topLeft,
                         size = arcSize,
@@ -178,7 +199,7 @@ fun StudyFlowProgressRing(
                     )
                 }
                 val radius = arcSize.width / 2f
-                val angle = Math.toRadians((FULL_CIRCLE * fraction - QUARTER_TURN).toDouble())
+                val angle = Math.toRadians((FULL_CIRCLE * arc - QUARTER_TURN).toDouble())
                 val center = Offset(this.size.width / 2f, this.size.height / 2f)
                 drawCircle(
                     color = head,
@@ -261,8 +282,8 @@ fun StudyFlowProgressCard(
 
 /**
  * The loading indicator: three dots that pulse one after another. [description] is the already-translated text
- * screen readers announce; pass [label] (translated) to show the same words under the dots. With the phone's
- * "remove animations" setting on, the dots stay still (fading from the first to the last) instead of pulsing.
+ * screen readers announce; pass [label] (translated) to show the same words under the dots. With reduced motion
+ * or Battery Saver on, the dots stay still (fading from the first to the last) instead of pulsing.
  */
 @Composable
 fun StudyFlowLoadingIndicator(
@@ -290,12 +311,12 @@ fun StudyFlowLoadingIndicator(
 
 /**
  * Three dots, shared by the loading indicator and the loading button. Decorative: callers describe the state.
- * They pulse one after another, unless animations are turned off on the phone: then they are drawn still and no
+ * They pulse one after another unless the motion policy forbids loops: then they are drawn still and no
  * animation clock is created at all.
  */
 @Composable
 internal fun LoadingDots(color: Color, dot: Dp, modifier: Modifier = Modifier) {
-    if (rememberReducedMotion()) {
+    if (!LocalMotionPolicy.current.allows(MotionKind.Loop)) {
         DotsRow(color, dot, modifier) { index -> rememberUpdatedState(1f - index * ComponentMotion.DotStaticStep) }
     } else {
         val transition = rememberInfiniteTransition(label = "loading-dots")
