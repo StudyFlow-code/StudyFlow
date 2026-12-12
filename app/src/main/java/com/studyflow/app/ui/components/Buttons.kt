@@ -7,13 +7,13 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -42,9 +42,10 @@ import com.studyflow.app.ui.theme.StudyFlowTheme
  * - It grows with its [text] (wrapping to several lines for long French or Arabic words) and is never
  *   shorter than the 48 dp touch target. Use `Modifier.fillMaxWidth()` for a full-width button.
  * - [leadingContent] and [trailingContent] take icons (see [StudyFlowIcon]); the trailing arrow mirrors in Arabic.
- * - While [loading] it shows three small dots in place of its icons and ignores taps; pass [loadingDescription]
- *   (already translated) so screen readers announce the state. The dots fade in, and the icons fade back after.
- *   A button without a leading icon grows by the width of the dots unless its width is set by the caller.
+ * - While [loading] its label and icons are hidden and three small dots are drawn in the middle of the same space,
+ *   so the button keeps exactly the size it has when not loading (nothing to set on the caller's side). Taps are
+ *   ignored; pass [loadingDescription] (already translated) so screen readers announce the state. The label stays
+ *   in the accessibility tree.
  * - While pressed it is drawn slightly smaller, in addition to the ripple.
  * - When [enabled] is false it looks flat and inactive and TalkBack reads it as disabled.
  * - A visible focus ring appears for keyboard and switch-access focus.
@@ -69,7 +70,7 @@ fun StudyFlowButton(
     val interactionSource = remember { MutableInteractionSource() }
     val focused by interactionSource.collectIsFocusedAsState()
     val dotsAlpha = motionAppearAlpha(loading)
-    val iconsAlpha = motionAppearAlpha(!loading)
+    val contentAlpha = motionAppearAlpha(!loading)
 
     val spec = remember(colors, variant, enabled) { colors.buttonSpec(variant, enabled) }
     val glow = remember(colors) { colors.buttonGlow() }
@@ -86,7 +87,10 @@ fun StudyFlowButton(
         else -> Modifier
     }
 
-    Row(
+    // The label and icons are always composed and measured, also while loading, so the button never changes
+    // size. While loading they are only hidden (they stay in the accessibility tree) and the dots are drawn
+    // over the middle of the same space.
+    Box(
         modifier = modifier
             .defaultMinSize(minWidth = ComponentSizes.MinTouchTarget, minHeight = ComponentSizes.MinTouchTarget)
             .pressScale(interactionSource)
@@ -101,40 +105,34 @@ fun StudyFlowButton(
                 enabled = enabled && !loading,
                 role = Role.Button,
                 onClick = onClick,
-            )
-            .padding(horizontal = spacing.lg, vertical = spacing.xs),
-        horizontalArrangement = Arrangement.spacedBy(spacing.xs, Alignment.CenterHorizontally),
-        verticalAlignment = Alignment.CenterVertically,
+            ),
+        contentAlignment = Alignment.Center,
     ) {
+        Row(
+            modifier = Modifier
+                .padding(horizontal = spacing.lg, vertical = spacing.xs)
+                .graphicsLayer { alpha = contentAlpha.value },
+            horizontalArrangement = Arrangement.spacedBy(spacing.xs, Alignment.CenterHorizontally),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            leadingContent?.invoke(this)
+            Text(
+                text = text,
+                style = StudyFlowTheme.typography.button,
+                color = spec.contentColor,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.weight(1f, fill = false),
+            )
+            trailingContent?.invoke(this)
+        }
         if (loading) {
             LoadingDots(
                 color = spec.contentColor,
                 dot = ComponentSizes.LoadingDotSmall,
                 modifier = Modifier.graphicsLayer { alpha = dotsAlpha.value },
             )
-        } else if (leadingContent != null) {
-            FadingSlot(iconsAlpha, leadingContent)
         }
-        Text(
-            text = text,
-            style = StudyFlowTheme.typography.button,
-            color = spec.contentColor,
-            textAlign = TextAlign.Center,
-            modifier = Modifier.weight(1f, fill = false),
-        )
-        if (!loading && trailingContent != null) FadingSlot(iconsAlpha, trailingContent)
     }
-}
-
-/** A button's icon slot, faded by [alpha]. It keeps the button's own spacing between icons. */
-@Composable
-private fun FadingSlot(alpha: State<Float>, content: @Composable RowScope.() -> Unit) {
-    Row(
-        modifier = Modifier.graphicsLayer { this.alpha = alpha.value },
-        horizontalArrangement = Arrangement.spacedBy(StudyFlowTheme.spacing.xs),
-        verticalAlignment = Alignment.CenterVertically,
-        content = content,
-    )
 }
 
 /** A faint light under a primary button: a few soft rounded rectangles, each a little larger and pushed down. */

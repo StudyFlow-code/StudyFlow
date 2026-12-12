@@ -142,8 +142,11 @@ class Button(W):
                 ctx.fact("flag", name)
         self.spec = button_spec(ctx, variant, enabled)
         content = self.spec["content"]
-        lead = Dots(ctx, ctx.sz["LoadingDotSmall"], content) if loading else (Icon(ctx, leading, content) if leading else None)
-        trail = None if loading else (Icon(ctx, trailing, content) if trailing else None)
+        # Like the Kotlin button: the label and icons are measured while loading too (so the size never changes);
+        # they are only hidden, and the dots are drawn over the middle.
+        lead = Icon(ctx, leading, content) if leading else None
+        trail = Icon(ctx, trailing, content) if trailing else None
+        self.dots = Dots(ctx, ctx.sz["LoadingDotSmall"], content) if loading else None
         self.row = Row(ctx, [lead, Text(ctx, text, "button", content, align="center"), trail], gap=ctx.sp["xs"], flex=[1], center=True)
         self.pad_h, self.pad_v = ctx.sp["lg"], ctx.sp["xs"]
 
@@ -173,6 +176,10 @@ class Button(W):
         elif spec["highlight"]:
             white = ctx.c["onGradientButton"]
             cv.rrect_border(x, y, w, h, r, hair, Linear((x, y), (x, y + h), (white, ctx.a["Highlight"]), (white, 0.0)))
+        if self.dots is not None:
+            dw, dh = self.dots.measure(INF)
+            self.dots.paint(x + (w - dw) / 2, y + (h - dh) / 2, dw, dh)
+            return
         rw, rh = self.row.measure(max(w - 2 * self.pad_h, 0))
         self.row.paint(x + self.pad_h, y + (h - rh) / 2, w - 2 * self.pad_h, rh)
 

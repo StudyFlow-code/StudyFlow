@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "kind": "SIMULATION: Python renderings, not Android screenshots",
-  "inputs_sha256": "e9d221b07f47b97400323df413257c16197582c3e4e383aa19fae788582a27dc",
+  "inputs_sha256": "01ea9bb1d104643041696ec2a24bdb5389d150d6a12ecafc01603baaa6024305",
   "sheet_scale": 1.5,
   "board_scale": 1.25,
   "components": [
@@ -28,7 +28,7 @@
       "file": "compare-dark.png",
       "width": 1908,
       "height": 3597,
-      "bytes": 825673,
+      "bytes": 813838,
       "description": "Side-by-side language comparison, dark",
       "scale": 1.5,
       "notice_boxes": {
@@ -50,7 +50,7 @@
       "file": "compare-light.png",
       "width": 1908,
       "height": 3597,
-      "bytes": 713284,
+      "bytes": 700111,
       "description": "Side-by-side language comparison, light",
       "scale": 1.5,
       "notice_boxes": {
@@ -72,7 +72,7 @@
       "file": "components/01-StudyFlowButton.png",
       "width": 1590,
       "height": 2640,
-      "bytes": 597742,
+      "bytes": 543541,
       "description": "StudyFlowButton, all states, 2 themes x 3 languages",
       "scale": 1.25,
       "notice_boxes": {
@@ -88,7 +88,7 @@
       "file": "components/02-StudyFlowHeroCard.png",
       "width": 1590,
       "height": 1590,
-      "bytes": 416166,
+      "bytes": 415962,
       "description": "StudyFlowHeroCard, all states, 2 themes x 3 languages",
       "scale": 1.25,
       "notice_boxes": {
@@ -104,7 +104,7 @@
       "file": "components/03-StudyFlowCard.png",
       "width": 1590,
       "height": 2120,
-      "bytes": 442116,
+      "bytes": 441899,
       "description": "StudyFlowCard, all states, 2 themes x 3 languages",
       "scale": 1.25,
       "notice_boxes": {
@@ -120,7 +120,7 @@
       "file": "components/04-StudyFlowTextField.png",
       "width": 1590,
       "height": 3310,
-      "bytes": 622432,
+      "bytes": 622350,
       "description": "StudyFlowTextField, all states, 2 themes x 3 languages",
       "scale": 1.25,
       "notice_boxes": {
@@ -136,7 +136,7 @@
       "file": "components/05-SubjectChip.png",
       "width": 1590,
       "height": 1750,
-      "bytes": 407944,
+      "bytes": 407775,
       "description": "SubjectChip, all states, 2 themes x 3 languages",
       "scale": 1.25,
       "notice_boxes": {
@@ -152,7 +152,7 @@
       "file": "components/06-StudyFlowProgressBar.png",
       "width": 1590,
       "height": 1360,
-      "bytes": 203042,
+      "bytes": 202796,
       "description": "StudyFlowProgressBar, all states, 2 themes x 3 languages",
       "scale": 1.25,
       "notice_boxes": {
@@ -168,7 +168,7 @@
       "file": "components/07-StudyFlowProgressRing.png",
       "width": 1590,
       "height": 1270,
-      "bytes": 272617,
+      "bytes": 272542,
       "description": "StudyFlowProgressRing, all states, 2 themes x 3 languages",
       "scale": 1.25,
       "notice_boxes": {
@@ -184,7 +184,7 @@
       "file": "components/08-StudyFlowProgressCard.png",
       "width": 1590,
       "height": 2125,
-      "bytes": 395769,
+      "bytes": 395549,
       "description": "StudyFlowProgressCard, all states, 2 themes x 3 languages",
       "scale": 1.25,
       "notice_boxes": {
@@ -200,7 +200,7 @@
       "file": "components/09-StudyFlowLoadingIndicator.png",
       "width": 1590,
       "height": 790,
-      "bytes": 149077,
+      "bytes": 148894,
       "description": "StudyFlowLoadingIndicator, all states, 2 themes x 3 languages",
       "scale": 1.25,
       "notice_boxes": {
@@ -216,7 +216,7 @@
       "file": "components/10-StudyFlowEmptyState.png",
       "width": 1590,
       "height": 3275,
-      "bytes": 558668,
+      "bytes": 558597,
       "description": "StudyFlowEmptyState, all states, 2 themes x 3 languages",
       "scale": 1.25,
       "notice_boxes": {
@@ -232,7 +232,7 @@
       "file": "components/11-StudyFlowEmptyIllustration.png",
       "width": 1590,
       "height": 1010,
-      "bytes": 145160,
+      "bytes": 145036,
       "description": "StudyFlowEmptyIllustration, all states, 2 themes x 3 languages",
       "scale": 1.25,
       "notice_boxes": {
@@ -248,7 +248,7 @@
       "file": "components/12-StudyFlowIcon.png",
       "width": 1590,
       "height": 1715,
-      "bytes": 335263,
+      "bytes": 335037,
       "description": "StudyFlowIcon, all states, 2 themes x 3 languages",
       "scale": 1.25,
       "notice_boxes": {
@@ -264,7 +264,7 @@
       "file": "components/13-StudyFlowIconTile.png",
       "width": 1590,
       "height": 1020,
-      "bytes": 176672,
+      "bytes": 176501,
       "description": "StudyFlowIconTile, all states, 2 themes x 3 languages",
       "scale": 1.25,
       "notice_boxes": {
@@ -280,7 +280,7 @@
       "file": "components/14-SectionHeader.png",
       "width": 1590,
       "height": 1525,
-      "bytes": 294566,
+      "bytes": 294361,
       "description": "SectionHeader, all states, 2 themes x 3 languages",
       "scale": 1.25,
       "notice_boxes": {
@@ -296,7 +296,7 @@
       "file": "components/15-StudyFlowDivider.png",
       "width": 1590,
       "height": 1580,
-      "bytes": 298440,
+      "bytes": 298281,
       "description": "StudyFlowDivider, all states, 2 themes x 3 languages",
       "scale": 1.25,
       "notice_boxes": {
@@ -312,7 +312,7 @@
       "file": "components/16-StudyFlowBackdrop.png",
       "width": 1590,
       "height": 1140,
-      "bytes": 206857,
+      "bytes": 206652,
       "description": "StudyFlowBackdrop, all states, 2 themes x 3 languages",
       "scale": 1.25,
       "notice_boxes": {
@@ -328,7 +328,7 @@
       "file": "edge-cases-dark.png",
       "width": 1908,
       "height": 2934,
-      "bytes": 791095,
+      "bytes": 790970,
       "description": "Long text and edge cases, dark, en/fr/ar",
       "scale": 1.5,
       "notice_boxes": {
@@ -350,7 +350,7 @@
       "file": "edge-cases-light.png",
       "width": 1908,
       "height": 2934,
-      "bytes": 641554,
+      "bytes": 641474,
       "description": "Long text and edge cases, light, en/fr/ar",
       "scale": 1.5,
       "notice_boxes": {
@@ -372,7 +372,7 @@
       "file": "index-dark.png",
       "width": 1908,
       "height": 2796,
-      "bytes": 553259,
+      "bytes": 553052,
       "description": "Index and legend, dark",
       "scale": 1.5,
       "notice_boxes": {
@@ -394,7 +394,7 @@
       "file": "index-light.png",
       "width": 1908,
       "height": 2796,
-      "bytes": 465371,
+      "bytes": 465234,
       "description": "Index and legend, light",
       "scale": 1.5,
       "notice_boxes": {
@@ -416,7 +416,7 @@
       "file": "sheet-dark-ar.png",
       "width": 1908,
       "height": 7443,
-      "bytes": 1387742,
+      "bytes": 1380509,
       "description": "Complete showcase sheet, dark, ar",
       "scale": 1.5,
       "notice_boxes": {
@@ -438,7 +438,7 @@
       "file": "sheet-dark-en.png",
       "width": 1908,
       "height": 7281,
-      "bytes": 1363066,
+      "bytes": 1357333,
       "description": "Complete showcase sheet, dark, en",
       "scale": 1.5,
       "notice_boxes": {
@@ -460,7 +460,7 @@
       "file": "sheet-dark-fr.png",
       "width": 1908,
       "height": 7311,
-      "bytes": 1408041,
+      "bytes": 1399993,
       "description": "Complete showcase sheet, dark, fr",
       "scale": 1.5,
       "notice_boxes": {
@@ -482,7 +482,7 @@
       "file": "sheet-light-ar.png",
       "width": 1908,
       "height": 7443,
-      "bytes": 1250162,
+      "bytes": 1242259,
       "description": "Complete showcase sheet, light, ar",
       "scale": 1.5,
       "notice_boxes": {
@@ -504,7 +504,7 @@
       "file": "sheet-light-en.png",
       "width": 1908,
       "height": 7281,
-      "bytes": 1209184,
+      "bytes": 1202811,
       "description": "Complete showcase sheet, light, en",
       "scale": 1.5,
       "notice_boxes": {
@@ -526,7 +526,7 @@
       "file": "sheet-light-fr.png",
       "width": 1908,
       "height": 7311,
-      "bytes": 1243864,
+      "bytes": 1235408,
       "description": "Complete showcase sheet, light, fr",
       "scale": 1.5,
       "notice_boxes": {

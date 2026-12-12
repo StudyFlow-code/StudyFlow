@@ -76,7 +76,7 @@ StudyFlowCard {
 }
 ```
 
-Buttons: one Primary per screen (add `trailingContent = { StudyFlowIcon(StudyFlowGlyph.Arrow, tint = ...) }` for a forward action); Secondary or Outlined beside it; Text for low-emphasis actions. A loading button ignores taps; one without a leading icon grows by the width of the dots unless its width is set.
+Buttons: one Primary per screen (add `trailingContent = { StudyFlowIcon(StudyFlowGlyph.Arrow, tint = ...) }` for a forward action); Secondary or Outlined beside it; Text for low-emphasis actions. A loading button ignores taps and keeps exactly its normal size: its label and icons are hidden and the dots are drawn over them.
 
 ## Theme and RTL behavior
 

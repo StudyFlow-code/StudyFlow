@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.material3.Button
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -15,7 +14,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
@@ -24,6 +22,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.studyflow.app.R
 import com.studyflow.app.domain.repository.AppInfoRepository
+import com.studyflow.app.ui.components.StudyFlowLoadingIndicator
 
 /** Connects the [HomeViewModel] to the stateless [HomeScreen]. */
 @Composable
@@ -54,12 +53,9 @@ fun HomeScreen(
         contentAlignment = Alignment.Center,
     ) {
         when (state) {
-            HomeUiState.Loading -> {
-                val loadingDescription = stringResource(R.string.home_loading)
-                CircularProgressIndicator(
-                    modifier = Modifier.semantics { contentDescription = loadingDescription },
-                )
-            }
+            // StudyFlow's own loading dots, not Material's spinner: they follow the motion policy (still with
+            // reduced motion or Battery Saver). Same announcement for screen readers as before.
+            HomeUiState.Loading -> StudyFlowLoadingIndicator(description = stringResource(R.string.home_loading))
 
             HomeUiState.Failed -> Column(
                 horizontalAlignment = Alignment.CenterHorizontally,

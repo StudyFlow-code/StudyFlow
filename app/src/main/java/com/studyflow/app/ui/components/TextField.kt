@@ -87,10 +87,10 @@ fun StudyFlowTextField(
     val spec = remember(colors, focused, hasError, enabled) { colors.fieldSpec(focused = focused, error = hasError, enabled = enabled) }
     val motion = StudyFlowTheme.motion
     val easing = if (focused || hasError) motion.enterEasing else motion.exitEasing
-    val fill by motionColor(spec.fill, easing)
+    val fill by motionColor(spec.fill.withHue(colors.primary), easing)
     val outline by motionColor(spec.border, easing)
     val outlineWidth by motionDp(spec.borderWidth, easing)
-    val halo by motionColor(spec.halo, easing)
+    val halo by motionColor(spec.halo.withHue(if (hasError) colors.error else colors.focusRing), easing)
     val labelColor by motionColor(spec.label, easing)
     val errorAlpha = motionAppearAlpha(hasError)
 

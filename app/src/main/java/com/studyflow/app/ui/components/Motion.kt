@@ -55,6 +55,12 @@ internal fun motionColor(target: Color, easing: Easing): State<Color> {
     return if (policy.allows(MotionKind.Feedback)) animated else immediate
 }
 
+/**
+ * Transparent has no color of its own, and animating to or from it can pass through a dark in-between color.
+ * This returns the same color as [hue] at zero opacity instead, so only the opacity changes.
+ */
+internal fun Color.withHue(hue: Color): Color = if (this == Color.Transparent) hue.copy(alpha = 0f) else this
+
 /** A small size change (an outline width) as [MotionKind.Feedback]. */
 @Composable
 internal fun motionDp(target: Dp, easing: Easing): State<Dp> {

@@ -44,12 +44,12 @@ never read phone settings.
 
 | Component | Motion |
 | --- | --- |
-| `StudyFlowButton` | Drawn at 0.98 while pressed (ripple and focus ring unchanged). Loading dots fade in; icons fade back. |
+| `StudyFlowButton` | Drawn at 0.98 while pressed (ripple and focus ring unchanged). While loading, the label and icons fade out and the dots fade in over the middle of the same space; the button keeps its exact size. |
 | Tappable `StudyFlowCard`, `StudyFlowHeroCard`, `StudyFlowProgressCard` | Drawn at 0.98 while pressed. |
 | `SubjectChip` | Colors and border fade on selection; the check mark fades in. |
 | `StudyFlowTextField` | Fill, outline, halo and label fade on focus and error; the error message fades in. |
 | `StudyFlowProgressBar`, `StudyFlowProgressRing` | The fill or arc travels to a new value. |
-| `StudyFlowLoadingIndicator` and loading buttons | Three pulsing dots. |
+| `StudyFlowLoadingIndicator`, loading buttons and the foundation `HomeScreen`'s loading state | Three pulsing dots. |
 
 Nothing else moves. `StudyFlowBackdrop` is static on purpose. There are no screen entrance animations, no
 expand or collapse motion and no animation when a component first appears.
@@ -82,8 +82,16 @@ simulation can only remove motion. It is not one of the 67 checked specimens and
   settings source, and source rules for the components. No test renders a component, and the Android settings
   source itself is only compiled and linted.
 - **Ripple** is Material's own and is not controlled by this policy.
-- **The foundation `HomeScreen`** still uses Material's spinner, which ignores the policy. It will be replaced
-  when that screen is redesigned.
+- **`HomeScreen`:** its loading state used Material's spinner, which ignores Battery Saver. It now shows
+  `StudyFlowLoadingIndicator` (same screen-reader announcement), so no looping motion in the app bypasses the
+  policy. The screen is otherwise unchanged. A source test forbids Material spinners and direct animation APIs
+  outside `Motion.kt`.
 - **Vendor battery modes** that do not set Android's Battery Saver flag are not detected.
-- **Loading button width:** a button without a leading icon grows by the width of the dots, as before
-  Milestone 7, unless the caller sets its width.
+- **Loading button size** is preserved by structure (label and icons are always composed and measured; the dots
+  are an overlay). A source test checks that structure; no test measures a real layout, so equal width in and
+  out of loading is unverified on a device. The label is hidden while loading, so the dots never overlap it.
+- **Recomposition:** chip and text-field color and outline transitions recompose that component for the
+  160 ms they run (not continuously). Press scale, progress and loading dots read their values while drawing or
+  laying out and do not recompose.
+- **Battery Saver receiver:** registered as exported because `ACTION_POWER_SAVE_MODE_CHANGED` is a protected
+  system broadcast. Each `StudyFlowTheme` instance (the debug showcase nests two) watches separately.

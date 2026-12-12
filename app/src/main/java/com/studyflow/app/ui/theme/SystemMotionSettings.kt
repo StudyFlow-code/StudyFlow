@@ -48,7 +48,9 @@ private class AndroidMotionSettingsSource(private val context: Context) : Motion
             context,
             receiver,
             IntentFilter(PowerManager.ACTION_POWER_SAVE_MODE_CHANGED),
-            ContextCompat.RECEIVER_NOT_EXPORTED,
+            // A protected system broadcast: only the system can send it, so exported is safe, and unlike
+            // NOT_EXPORTED it adds no permission requirement for the sender on Android 12 and lower.
+            ContextCompat.RECEIVER_EXPORTED,
         )
         return {
             context.contentResolver.unregisterContentObserver(observer)

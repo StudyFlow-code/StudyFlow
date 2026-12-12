@@ -54,7 +54,7 @@ fun SubjectChip(
     val spec = colors.chipSpec(selected = selected, enabled = enabled)
     val motion = StudyFlowTheme.motion
     val easing = if (selected) motion.enterEasing else motion.exitEasing
-    val container by motionColor(spec.container, easing)
+    val container by motionColor(spec.container.withHue(colors.primary), easing)
     val content by motionColor(spec.content, easing)
     val restingBorder by motionColor(spec.border, easing)
     val restingWidth by motionDp(if (selected) ComponentSizes.FocusRingWidth else StudyFlowTheme.elevation.hairline, easing)
