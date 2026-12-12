@@ -64,7 +64,7 @@ class MotionAdoptionTest {
     @Test
     fun theSettingsSourceUnregistersEverythingItRegisters() {
         val text = File(uiDir, "theme/SystemMotionSettings.kt").readText()
-        assertEquals(1, Regex("""registerContentObserver\(""").findAll(text).count())
+        assertEquals(1, Regex("""(?<!un)registerContentObserver\(""").findAll(text).count())
         assertEquals(1, Regex("""unregisterContentObserver\(""").findAll(text).count())
         assertEquals(1, Regex("""ContextCompat\.registerReceiver\(""").findAll(text).count())
         assertEquals(1, Regex("""unregisterReceiver\(""").findAll(text).count())
